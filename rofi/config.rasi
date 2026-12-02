@@ -2,7 +2,7 @@
 configuration {
     modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Adwaita";
+    icon-theme: "Teto";
     terminal: "ghostty";
     drun-display-format: "{name}";
     display-drun: "テト";
