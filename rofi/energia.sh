@@ -14,8 +14,9 @@ salir='󰍃  Cerrar sesión'
 reiniciar='󰜉  Reiniciar'
 apagar='󰐥  Apagar'
 
-# Tiempo encendido, solo las dos unidades mayores para que quepa en una línea
-encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/' | cut -d, -f1,2)" || true
+# Tiempo encendido, solo las dos unidades mayores para que quepa en una línea.
+# LC_ALL=C: uptime traduce su salida según el idioma y el sed espera la inglesa
+encendido="$(LC_ALL=C uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/' | cut -d, -f1,2)" || true
 
 tema='window { width: 420px; }
       estandarte { enabled: false; } textbox-ayuda { enabled: false; }

@@ -111,10 +111,14 @@ def flotar(ventana):
         marco, dentro = ahora["rect"], ahora["window_rect"]
         if (dentro["width"], dentro["height"]) == (natural["width"], natural["height"]):
             return
+        # Lo que añade el marco (bordes y título). Si la ventana aún no tiene tamaño, o la
+        # diferencia no es la de un marco, las medidas no sirven todavía: se espera a la siguiente
+        extra_ancho = marco["width"] - dentro["width"]
+        extra_alto = marco["height"] - dentro["height"]
+        if dentro["width"] <= 0 or dentro["height"] <= 0 or not (0 <= extra_ancho <= 64 and 0 <= extra_alto <= 96):
+            continue
         pedir(ORDEN, "[con_id=%d] resize set width %d px height %d px, move position center" % (
-            ident,
-            marco["width"] - dentro["width"] + natural["width"],
-            marco["height"] - dentro["height"] + natural["height"]))
+            ident, extra_ancho + natural["width"], extra_alto + natural["height"]))
 
 
 def es_emergente(ventana, espacio):

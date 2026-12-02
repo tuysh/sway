@@ -19,7 +19,8 @@ gsettings set org.gnome.desktop.interface monospace-font-name "$MONO"
 # añade o corrige cada clave sin tocar las demás del archivo
 ini_poner() {  # ini_poner <archivo> <clave> <valor>
     local f="$1" clave="$2" valor="$3"
-    [ -f "$f" ] || printf '[Settings]\n' > "$f"
+    # sin la cabecera (archivo nuevo, vacío o solo con comentarios) no habría dónde añadir
+    grep '^\[Settings\]' "$f" >/dev/null 2>&1 || printf '[Settings]\n' >> "$f"
     if grep "^$clave=" "$f" >/dev/null; then
         sed -i "s|^$clave=.*|$clave=$valor|" "$f"
     else
