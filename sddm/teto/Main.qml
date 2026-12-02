@@ -33,6 +33,8 @@ Rectangle {
 
     // Todo se dibuja para 1920×1080 y se escala con la pantalla
     readonly property real u: Math.max(0.5, Math.min(height / 1080, width / 1500))
+    // Los textos pequeños no encogen tanto: en 1366×768 quedarían de 9 px
+    readonly property real ut: Math.max(u, 0.85)
 
     // Centro del retrato: el hueco del pentagrama del fondo (LOGIN_CENTRO en fondos/generar.py).
     // El fondo se recorta para llenar la pantalla, así que el punto se calcula sobre la imagen
@@ -199,6 +201,8 @@ Rectangle {
         // (autoTransform obedece la marca de orientación que ponen los teléfonos)
         readonly property size carga: Qt.size(Math.round(lado * 2), Math.round(lado * 2))
         readonly property int filas: Math.max(2, Math.round(lado))
+        // alto de cada tira: 1 px, o 2 en pantallas grandes (el aro, más ancho, tapa el escalón)
+        readonly property int paso: lado > 200 ? 2 : 1
 
         // Solo sirve para saber si la foto carga
         Image {
@@ -227,17 +231,20 @@ Rectangle {
         // de teléfono): el círculo se arma con tiras de un píxel de alto, cada una recortada al
         // ancho del círculo a su altura. El aro de encima tapa el escalón del borde
         Repeater {
-            model: retrato.conFoto ? retrato.filas - 1 : 0
+            model: retrato.conFoto ? Math.ceil(retrato.filas / retrato.paso) : 0
             Item {
                 readonly property real radio: retrato.filas / 2 - 1
-                // distancia al centro del borde más lejano de la tira (mide 2 px: se pisa con la
-                // siguiente para que no se abran rendijas mientras el retrato cambia de tamaño)
-                readonly property real lejos: Math.max(Math.abs(index - retrato.filas / 2), Math.abs(index + 2 - retrato.filas / 2))
+                readonly property int arriba: index * retrato.paso
+                // distancia al centro del borde más lejano de la tira (mide un píxel de más: se
+                // pisa con la siguiente para que no se abran rendijas mientras el retrato cambia
+                // de tamaño)
+                readonly property real lejos: Math.max(Math.abs(arriba - retrato.filas / 2),
+                                                       Math.abs(arriba + retrato.paso + 1 - retrato.filas / 2))
                 readonly property real media: Math.sqrt(Math.max(0, radio * radio - lejos * lejos))
                 x: Math.round(retrato.filas / 2 - media)
-                y: index
+                y: arriba
                 width: Math.round(2 * media)
-                height: 2
+                height: retrato.paso + 1
                 clip: true
                 visible: width > 0
                 Image {
@@ -277,39 +284,55 @@ Rectangle {
         property string minutos: "--"
         property bool pulso: true
 
+        // Lo que pintan los dos lienzos: «cifras» (horas y minutos) solo se repinta cuando
+        // cambia el minuto, y «puntos» una vez; el latido de los dos puntos es su opacidad.
+        // El resplandor NO es shadowBlur: desenfocar un texto de este tamaño le cuesta al
+        // lienzo cerca de un segundo y deja la pantalla sin responder. Son varios contornos
+        // anchos y casi transparentes, que se pintan en milisegundos
+        function pintar(ctx, lienzo, textos) {
+            ctx.reset()
+            var px = Math.round(150 * u)
+            // «bold» y no un número: Qt 5 mide el peso de 0 a 99 y Qt 6 de 1 a 1000
+            ctx.font = "bold " + px + "px \"" + raiz.fuente + "\""
+            ctx.textBaseline = "alphabetic"
+            ctx.textAlign = "left"
+            var ancho = ctx.measureText("0").width
+            var x0 = (lienzo.width - ancho * 5) / 2
+            var base = lienzo.height * 0.5 + px * 0.36
+            ctx.lineJoin = "round"
+            var i, k
+            for (k = 0; k < 9; k++) {
+                ctx.lineWidth = (44 - k * 5) * u
+                ctx.strokeStyle = Qt.rgba(0.91, 0.29, 0.44, 0.022 + k * 0.004)
+                for (i = 0; i < textos.length; i++)
+                    ctx.strokeText(textos[i][0], x0 + ancho * textos[i][1], base + px * textos[i][2])
+            }
+            var g = ctx.createLinearGradient(x0, 0, x0 + ancho * 5, 0)
+            g.addColorStop(0, raiz.carmesi)
+            g.addColorStop(0.6, raiz.rosa)
+            g.addColorStop(1, raiz.rubor)
+            ctx.fillStyle = g
+            for (i = 0; i < textos.length; i++)
+                ctx.fillText(textos[i][0], x0 + ancho * textos[i][1], base + px * textos[i][2])
+        }
+
         Canvas {
             id: cifras
             anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
             width: parent.width
             height: 190 * u
-            onPaint: {
-                var ctx = getContext("2d")
-                ctx.reset()
-                var px = Math.round(150 * u)
-                // «bold» y no un número: Qt 5 mide el peso de 0 a 99 y Qt 6 de 1 a 1000
-                ctx.font = "bold " + px + "px \"" + raiz.fuente + "\""
-                ctx.textBaseline = "alphabetic"
-                ctx.textAlign = "left"
-                var ancho = ctx.measureText("0").width
-                var x0 = (width - ancho * 5) / 2
-                var base = height * 0.5 + px * 0.36
-                var g = ctx.createLinearGradient(x0, 0, x0 + ancho * 5, 0)
-                g.addColorStop(0, raiz.carmesi)
-                g.addColorStop(0.6, raiz.rosa)
-                g.addColorStop(1, raiz.rubor)
-                ctx.shadowColor = Qt.rgba(0.91, 0.29, 0.44, 0.42)
-                ctx.shadowBlur = 34 * u
-                ctx.fillStyle = g
-                ctx.fillText(reloj.horas, x0, base)
-                ctx.fillText(reloj.minutos, x0 + ancho * 3, base)
-                // los dos puntos laten con los segundos
-                ctx.globalAlpha = reloj.pulso ? 1 : 0.35
-                ctx.fillText(":", x0 + ancho * 2, base - px * 0.04)
-            }
+            onPaint: reloj.pintar(getContext("2d"), cifras, [[reloj.horas, 0, 0], [reloj.minutos, 3, 0]])
+        }
+        Canvas {
+            id: puntos
+            anchors.fill: cifras
+            opacity: reloj.pulso ? 1 : 0.35
+            onPaint: reloj.pintar(getContext("2d"), puntos, [[":", 2, -0.04]])
         }
         Text {
             id: fecha
-            anchors { top: cifras.bottom; topMargin: -8 * u; horizontalCenter: parent.horizontalCenter }
+            // el espaciado entre letras también va tras la última: se compensa para centrar
+            anchors { top: cifras.bottom; topMargin: -8 * u; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 2.5 * u }
             color: raiz.fg
             opacity: 0.92
             font { family: raiz.fuente; pixelSize: 17 * u; weight: Font.Medium; letterSpacing: 5 * u; capitalization: Font.AllUppercase }
@@ -318,17 +341,20 @@ Rectangle {
             interval: 1000; running: true; repeat: true; triggeredOnStart: true
             onTriggered: {
                 var ahora = new Date()
-                reloj.horas = Qt.formatTime(ahora, "HH")
-                reloj.minutos = Qt.formatTime(ahora, "mm")
+                var hh = Qt.formatTime(ahora, "HH"), mm = Qt.formatTime(ahora, "mm")
                 reloj.pulso = ahora.getSeconds() % 2 === 0
-                fecha.text = ahora.toLocaleDateString(Qt.locale("es_MX"), "dddd  ·  d 'de' MMMM")
-                cifras.requestPaint()
+                if (hh !== reloj.horas || mm !== reloj.minutos) {
+                    reloj.horas = hh
+                    reloj.minutos = mm
+                    fecha.text = ahora.toLocaleDateString(Qt.locale("es_MX"), "dddd  ·  d 'de' MMMM")
+                    cifras.requestPaint()
+                }
             }
         }
         Connections {
             target: raiz
-            function onFuenteChanged() { cifras.requestPaint() }
-            function onUChanged() { cifras.requestPaint() }
+            function onFuenteChanged() { cifras.requestPaint(); puntos.requestPaint() }
+            function onUChanged() { cifras.requestPaint(); puntos.requestPaint() }
         }
     }
 
@@ -357,7 +383,6 @@ Rectangle {
                     // carmesí arriba, rubor abajo
                     color: raiz.mezcla(raiz.carmesi, raiz.rubor, 0.5 - 0.5 * Math.cos(index / raiz.barras * 2 * Math.PI))
                     opacity: 0.30 + 0.70 * Math.min(1, nivel * 1.6)
-                    Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
                 }
             }
         }
@@ -390,11 +415,19 @@ Rectangle {
                 ctx.beginPath()
                 ctx.arc(c, c, r, ini, fin, false)
                 ctx.stroke()
-                ctx.shadowColor = raiz.carmesi
-                ctx.shadowBlur = 12 * u
+                // la cabeza del anillo, con un halo (sin shadowBlur: es lento)
+                var px = c + r * Math.cos(fin), py = c + r * Math.sin(fin)
+                ctx.fillStyle = Qt.rgba(0.91, 0.29, 0.44, 0.22)
+                ctx.beginPath()
+                ctx.arc(px, py, 11 * u, 0, 2 * Math.PI)
+                ctx.fill()
+                ctx.fillStyle = Qt.rgba(0.91, 0.29, 0.44, 0.30)
+                ctx.beginPath()
+                ctx.arc(px, py, 8 * u, 0, 2 * Math.PI)
+                ctx.fill()
                 ctx.fillStyle = raiz.brillante
                 ctx.beginPath()
-                ctx.arc(c + r * Math.cos(fin), c + r * Math.sin(fin), 5 * u, 0, 2 * Math.PI)
+                ctx.arc(px, py, 5 * u, 0, 2 * Math.PI)
                 ctx.fill()
             }
         }
@@ -406,9 +439,7 @@ Rectangle {
                 id: asomada
                 readonly property var datos: raiz.vecina(modelData)
                 x: Math.round(modelData * 322 * u)
-                opacity: zonaVecina.containsMouse ? 0.95 : 0.50
                 scale: zonaVecina.containsMouse ? 1.06 : 1
-                Behavior on opacity { NumberAnimation { duration: 160 } }
                 Behavior on scale { NumberAnimation { duration: 160 } }
                 Retrato {
                     id: retratoVecina
@@ -424,26 +455,39 @@ Rectangle {
                     height: width
                     radius: width / 2
                     color: "transparent"
-                    border { width: 1.5 * u; color: Qt.rgba(0.95, 0.65, 0.78, 0.55) }
+                    border { width: 1.5 * u; color: Qt.rgba(0.95, 0.65, 0.78, zonaVecina.containsMouse ? 0.65 : 0.32) }
+                }
+                // Atenuada, pero opaca: caen sobre el pentagrama del fondo, y si todo el
+                // elemento fuera translúcido las líneas se verían a través del retrato
+                Rectangle {
+                    anchors.centerIn: retratoVecina
+                    width: retratoVecina.lado
+                    height: width
+                    radius: width / 2
+                    color: raiz.bg
+                    opacity: zonaVecina.containsMouse ? 0 : 0.45
+                    Behavior on opacity { NumberAnimation { duration: 160 } }
                 }
                 Text {
                     anchors { top: retratoVecina.bottom; topMargin: 14 * u; horizontalCenter: retratoVecina.horizontalCenter }
                     text: asomada.datos.titulo
-                    color: raiz.fg
-                    font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Medium }
+                    color: zonaVecina.containsMouse ? raiz.fg : raiz.atenuado
+                    font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Medium }
                 }
                 Text {
                     anchors { verticalCenter: retratoVecina.verticalCenter; horizontalCenter: retratoVecina.horizontalCenter }
-                    anchors.horizontalCenterOffset: modelData * 74 * u
+                    // del lado del retrato central, en el hueco del pentagrama
+                    anchors.horizontalCenterOffset: -modelData * 74 * u
                     text: modelData < 0 ? "󰅁" : "󰅂"
                     color: raiz.rubor
+                    opacity: zonaVecina.containsMouse ? 1 : 0.7
                     font { family: raiz.fuente; pixelSize: 22 * u }
                 }
                 MouseArea {
                     id: zonaVecina
-                    x: -70 * u
+                    x: (modelData < 0 ? -70 : -90) * u
                     y: -62 * u
-                    width: 140 * u
+                    width: 160 * u
                     height: 150 * u
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -472,13 +516,19 @@ Rectangle {
         }
     }
 
-    // El pulso del ecualizador y del anillo
+    // El pulso del ecualizador y del anillo. En reposo va despacio (6 veces por segundo) y
+    // sin animaciones intermedias: cada cambio obliga a redibujar la pantalla entera, y un
+    // inicio de sesión que redibuja 60 veces por segundo sin que pase nada gasta batería y va
+    // a tirones si el equipo dibuja sin tarjeta gráfica. Con cada tecla acelera un momento
     Timer {
-        interval: 100; running: true; repeat: true; triggeredOnStart: true
+        interval: raiz.energia > 0 ? 50 : 160
+        running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             var ahora = new Date()
-            anillo.vuelta = (ahora.getSeconds() + ahora.getMilliseconds() / 1000) / 60
-            raiz.compas += 0.1
+            // el anillo avanza a saltos de un segundo, como un segundero: así su lienzo se
+            // repinta una vez por segundo y no en cada pulso
+            anillo.vuelta = ahora.getSeconds() / 60
+            raiz.compas += interval / 1000
             var n = raiz.barras, t = raiz.compas, e = raiz.energia, v = new Array(n)
             for (var i = 0; i <= n / 2; i++) {
                 var a = i / n * 2 * Math.PI
@@ -488,7 +538,7 @@ Rectangle {
                 v[(n - i) % n] = nivel      // simétrico a izquierda y derecha
             }
             raiz.niveles = v
-            raiz.energia = e > 0.02 ? e * 0.80 : 0
+            raiz.energia = e > 0.03 ? e * 0.88 : 0
         }
     }
 
@@ -501,10 +551,11 @@ Rectangle {
         spacing: 4 * u
         opacity: raiz.aparece(2)
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
+            // el espaciado entre letras también va tras la última: se compensa para centrar
+            anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 2.5 * u }
             text: raiz.manual ? "entrar con" : raiz.saludo()
             color: raiz.rosa
-            font { family: raiz.fuente; pixelSize: 14 * u; weight: Font.Bold; letterSpacing: 5 * u; capitalization: Font.AllUppercase }
+            font { family: raiz.fuente; pixelSize: 14 * ut; weight: Font.Bold; letterSpacing: 5 * u; capitalization: Font.AllUppercase }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -517,10 +568,11 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: !raiz.manual
-            text: raiz.actual.nombre + (sddm.hostName ? "  ·  " + sddm.hostName : "")
+            // el nombre de la cuenta, solo si dice algo que el nombre completo no diga ya
+            visible: !raiz.manual && raiz.actual.nombre.toLowerCase() !== raiz.actual.titulo.toLowerCase()
+            text: "@" + raiz.actual.nombre
             color: raiz.atenuado
-            font { family: raiz.fuente; pixelSize: 14 * u; weight: Font.Medium }
+            font { family: raiz.fuente; pixelSize: 14 * ut; weight: Font.Medium }
         }
     }
 
@@ -624,7 +676,9 @@ Rectangle {
                 Repeater {
                     model: 5
                     Rectangle {
-                        width: pauta.width
+                        // con el campo vacío empieza tras «contraseña», para no tacharla
+                        x: clave.text.length > 0 ? 0 : ayuda.width + 12 * u
+                        width: pauta.width - x
                         height: Math.max(1, Math.round(u))
                         y: pauta.height / 2 + (index - 2) * 2 * campoClave.paso - height / 2
                         color: raiz.rubor
@@ -633,6 +687,7 @@ Rectangle {
                     }
                 }
                 Text {
+                    id: ayuda
                     anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                     visible: clave.text.length === 0
                     text: "contraseña"
@@ -691,10 +746,13 @@ Rectangle {
                             radius: u
                             color: raiz.carmesi
                             visible: clave.activeFocus && clave.text.length > 0
-                            SequentialAnimation on opacity {
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 0.15; duration: 520 }
-                                NumberAnimation { to: 1; duration: 520 }
+                            opacity: parpadeo.encendido ? 1 : 0.15
+                            Timer {
+                                id: parpadeo
+                                property bool encendido: true
+                                interval: 530; repeat: true
+                                running: clave.activeFocus && clave.text.length > 0
+                                onTriggered: encendido = !encendido
                             }
                         }
                     }
@@ -761,7 +819,7 @@ Rectangle {
         Text {
             id: mensaje
             width: parent.width + 200 * u
-            x: -100 * u
+            x: -100 * u + font.letterSpacing / 2
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             readonly property bool mayusculas: raiz.aviso === "" && keyboard.capsLock
@@ -770,7 +828,7 @@ Rectangle {
                 : raiz.cuentas > 1 ? "Enter para entrar  ·  ← → cambia de cuenta"
                 : "Enter para entrar"
             color: (raiz.fallo || mayusculas) ? raiz.amarillo : raiz.dentro ? raiz.rubor : raiz.atenuado
-            font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Medium; letterSpacing: raiz.dentro ? 3 * u : 0 }
+            font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Medium; letterSpacing: raiz.dentro ? 3 * u : 0 }
         }
 
         // Con una sola cuenta no hay vecinas a los lados: el paso a «otra cuenta» va aquí
@@ -780,7 +838,7 @@ Rectangle {
             text: raiz.manual ? "󰅁  volver a " + raiz.ficha(0).titulo : "󰀙  otra cuenta"
             color: zonaOtra.containsMouse ? raiz.rubor : raiz.atenuado
             opacity: zonaOtra.containsMouse ? 1 : 0.75
-            font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Medium }
+            font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Medium }
             MouseArea {
                 id: zonaOtra
                 anchors { fill: parent; margins: -8 * u }
@@ -818,7 +876,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: sddm.hostName
                 color: raiz.fg
-                font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold }
+                font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold }
             }
         }
     }
@@ -850,7 +908,7 @@ Rectangle {
                     text: modelData.titulo
                     color: raiz.brillante
                     opacity: zonaOrbe.containsMouse ? 1 : 0
-                    font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold }
+                    font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold }
                 }
                 Text {
                     anchors { right: parent.right; rightMargin: (orbe.height - width) / 2; verticalCenter: parent.verticalCenter }
@@ -909,7 +967,7 @@ Rectangle {
                     text: (raiz.sesion >= 0 && raiz.sesion < sesiones.count && sesiones.itemAt(raiz.sesion))
                         ? sesiones.itemAt(raiz.sesion).nombre : "sesión"
                     color: raiz.fg
-                    font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold }
+                    font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -948,7 +1006,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: parent.parent.actual ? parent.parent.actual.shortName : ""
                     color: raiz.fg
-                    font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold }
+                    font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold }
                 }
             }
         }
@@ -964,14 +1022,14 @@ Rectangle {
             text: "KASANE TETO  ×  GRUVBOX"
             color: raiz.atenuado
             opacity: 0.62
-            font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold; letterSpacing: 2 * u }
+            font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold; letterSpacing: 2 * u }
         }
         Text {
             anchors.right: parent.right
             text: "󰎇 0401 · テト"
             color: raiz.carmesi
             opacity: 0.78
-            font { family: raiz.fuente; pixelSize: 13 * u; weight: Font.Bold; letterSpacing: u }
+            font { family: raiz.fuente; pixelSize: 13 * ut; weight: Font.Bold; letterSpacing: u }
         }
     }
 

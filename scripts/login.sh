@@ -2,8 +2,11 @@
 # Pone el tema Teto en la pantalla de inicio de sesión (SDDM, la de Fedora Sway).
 # Pide contraseña (sudo) y no necesita reiniciar: se ve al cerrar sesión.
 #
-#   scripts/login.sh               instala el tema (y tu foto, si tienes ~/.face.icon o ~/.face)
+#   scripts/login.sh               instala el tema; la foto de perfil que ya hubiera se conserva
+#                                  (la primera vez toma ~/.face.icon o ~/.face, si existen)
 #   scripts/login.sh ~/foto.jpg    además pone esa imagen como tu foto de perfil
+#
+# Se ejecuta SIN sudo: el guion pide la contraseña cuando la necesita.
 #
 # /usr es de solo lectura en Fedora Atomic, así que el tema va a /usr/local/share/sddm/themes
 # y un archivo en /etc/sddm.conf.d le dice a SDDM que busque ahí.
@@ -17,6 +20,11 @@ CARAS=$BASE/faces
 CONF=/etc/sddm.conf.d/10-teto.conf
 YO="$(id -un)"
 
+if [ "$(id -u)" -eq 0 ]; then
+    echo "ejecútalo sin sudo, con tu usuario: la foto y las fuentes salen de tu carpeta personal" >&2
+    exit 1
+fi
+
 if ! command -v sddm >/dev/null && [ ! -d /usr/share/sddm ]; then
     echo "no encuentro SDDM: este guion es para la pantalla de inicio de Fedora Sway" >&2
     exit 1
@@ -28,7 +36,8 @@ fi
 FOTO="${1:-}"
 if [ -n "$FOTO" ]; then
     [ -f "$FOTO" ] || { echo "no encuentro la foto: $FOTO" >&2; exit 1; }
-else
+elif [ ! -f "$CARAS/$YO.face.icon" ]; then
+    # solo si aún no hay ninguna instalada: volver a ejecutar el guion no cambia la foto
     for f in "$HOME/.face.icon" "$HOME/.face"; do
         if [ -f "$f" ]; then FOTO="$f"; break; fi
     done
@@ -65,17 +74,19 @@ for peso in $PESOS; do
     fi
 done
 [ -z "$FOTO" ] || cp -L "$FOTO" "$TMP/$YO.face.icon"
+printf '# Tema Teto para SDDM (scripts/login.sh del repo sway)\n[Theme]\nThemeDir=%s\nCurrent=teto\nFacesDir=%s\n' \
+    "$TEMAS" "$CARAS" > "$TMP/10-teto.conf"
 
-sudo mkdir -p "$TEMAS" "$CARAS" "$(dirname "$CONF")"
+# Permisos explícitos (install -m): con un umask estricto, lo que crea sudo no lo podría leer
+# el usuario «sddm», y el greeter lee él mismo la configuración para saber dónde están las fotos
+sudo install -d -m 755 "$TEMAS" "$CARAS" "$(dirname "$CONF")"
 sudo rm -rf "$TEMAS/teto"
 sudo cp -r "$TMP/teto" "$TEMAS/teto"
-[ -z "$FOTO" ] || sudo cp "$TMP/$YO.face.icon" "$CARAS/$YO.face.icon"
+[ -z "$FOTO" ] || sudo install -m 644 "$TMP/$YO.face.icon" "$CARAS/$YO.face.icon"
 sudo chmod -R a+rX "$BASE"
 # Etiquetas de SELinux correctas para que el greeter pueda leer el tema y las fotos
 command -v restorecon >/dev/null && sudo restorecon -R "$BASE" || true
-
-printf '# Tema Teto para SDDM (scripts/login.sh del repo sway)\n[Theme]\nThemeDir=%s\nCurrent=teto\nFacesDir=%s\n' \
-    "$TEMAS" "$CARAS" | sudo tee "$CONF" >/dev/null
+sudo install -m 644 "$TMP/10-teto.conf" "$CONF"
 
 echo "tema instalado en $TEMAS/teto"
 if [ -n "$FOTO" ]; then

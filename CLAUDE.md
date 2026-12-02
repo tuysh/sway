@@ -167,7 +167,9 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   `box-shadow` exterior que sigue la curva y se desvanece. La franja la pinta la caja de
   eventos del módulo (`#cinta > *`, `#reloj > *:last-child`), la caja `#window` para el título,
   y el fondo del grupo `#pista` para la unión insignia → espacios (`sway/workspaces` no tiene
-  caja propia). **No vuelvas a `margin-left` negativo**: waybar repinta caja a caja, y lo que
+  caja propia): esa franja de `#pista` tiene que acabar donde los espacios ya son opacos
+  (ahora 90 px); si es más larga, con un solo espacio y sin ventanas asoma por las esquinas
+  derechas de la píldora. **No vuelvas a `margin-left` negativo**: waybar repinta caja a caja, y lo que
   un módulo dibuja sobre la caja del vecino se pierde o parpadea (al cambiar de escritorio
   asomaba la insignia rosa bajo los espacios; al silenciar el volumen desaparecía el borde
   redondeado de la red; al bajar la batería quedaba una franja del color viejo). El margen de
@@ -191,7 +193,8 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
 - Para probar la barra: los fallos de transparencia no se ven sobre el fondo oscuro, usa
   `swaymsg 'output * bg #d5c4a1 solid_color'`; los de repintado solo salen **después de un
   cambio**, no en la primera captura: cambia de escritorio y captura varios fotogramas seguidos,
-  y silencia/sube el volumen antes de capturar la cinta de estado.
+  y silencia/sube el volumen antes de capturar la cinta de estado. Prueba también el arranque:
+  un solo espacio y ninguna ventana.
 - Opciones de `cinta.jsonc` que ya fallaron: en `rewrite` (std::regex sobre bytes) las rayas
   «—» y «–» no pueden ir en una clase `[—–-]`, van como alternativas `(—|–|-)`; en `mpris`,
   `dynamic-len` sin `title-len` no recorta el título, lo descarta entero; `backlight` y
@@ -326,9 +329,21 @@ Cosas que ya costaron:
 - **El retrato redondo son tiras.** QtQuick básico solo recorta en rectángulo. Un `Canvas` con
   `clip()` recorta en círculo, pero carga la imagen por su cuenta: ignora `autoTransform` (las
   fotos de teléfono salen tumbadas) y `sourceSize`, aunque se le pase un elemento `Image`. Por
-  eso `Retrato` apila tiras de 1 px (un `Item` con `clip` y dentro la `Image`, todas con la
+  eso `Retrato` apila tiras de 1 o 2 px (un `Item` con `clip` y dentro la `Image`, todas con la
   misma fuente: se decodifica una vez) y un aro encima tapa el escalón del borde. Las
   posiciones van redondeadas a píxeles enteros.
+- **Nada de `shadowBlur` ni de animaciones que no paran.** El resplandor de la hora era un
+  `shadowBlur` del lienzo: tardaba cerca de un segundo por pintada y se repintaba cada segundo,
+  así que el hilo de la interfaz vivía bloqueado (teclear iba a tirones; con
+  `QSG_RENDER_LOOP=basic`, 8 cuadros por segundo). Ahora el halo son contornos anchos casi
+  transparentes (`strokeText`), la hora solo se repinta al cambiar el minuto y los dos puntos
+  laten cambiando de opacidad. Y cualquier animación continua (un `Behavior` alimentado por un
+  temporizador, un `SequentialAnimation` infinito) obliga a redibujar la pantalla 60 veces por
+  segundo: en reposo el pulso va a 6 por segundo y sin interpolar, y solo acelera un momento
+  tras cada tecla. Para medirlo: el arnés con `QSG_RENDER_LOOP=basic` o
+  `QT_QUICK_BACKEND=software`, contando `onFrameSwapped` y el tiempo de CPU por hilo
+  (`/proc/<pid>/task/*/stat`); en reposo debe quedar por debajo de ~15 cuadros por segundo y
+  con el hilo principal casi parado.
 - **Context2D cambia entre Qt 5 y Qt 6:** el peso de `ctx.font` va de 0 a 99 en Qt 5 y de 1 a
   1000 en Qt 6; un número fuera de rango deja la letra por defecto (el reloj salía diminuto).
   Se usa la palabra `bold`.

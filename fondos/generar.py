@@ -206,22 +206,21 @@ def login():
     clave = fuente_con("\U0001D11E", 205)
     cifras = fuente("Noto Serif CJK JP:bold", 48)
     if clave:
-        d.text((150 * K, cy + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
+        d.text((300 * K, cy + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
     else:
-        d.text((150 * K, cy + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 150),
+        d.text((300 * K, cy + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 150),
                fill=CARMESI + (215,), anchor="ms")
-    d.text((296 * K, cy - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
-    d.text((296 * K, cy + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
+    d.text((430 * K, cy - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
+    d.text((430 * K, cy + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
 
-    # barras de compás, doble barra final y un silencio de redonda en los compases de los lados
-    barras = [W * 0.26, W * 0.74]
+    # barras de compás y un silencio de redonda en los compases de los lados. Nada importante
+    # va cerca de los bordes: SDDM recorta el fondo en pantallas que no son 16:9 (en 3:2 se
+    # pierden 150 px de cada lado) y la clave quedaría partida
+    barras = [W * 0.29, W * 0.71, W * 0.90]
     for x in barras:
         d.line([(x, arriba), (x, arriba + 4 * sep)], fill=RUBOR + (int(80 * presencia(x)),),
                width=max(1, int(2 * K)))
-    fin = W - 64 * K
-    d.line([(fin - 12 * K, arriba), (fin - 12 * K, arriba + 4 * sep)], fill=RUBOR + (60,), width=max(1, int(2 * K)))
-    d.rectangle([fin - 4 * K, arriba, fin + 3 * K, arriba + 4 * sep], fill=RUBOR + (60,))
-    for x in ((370 * K + barras[0]) / 2, (barras[1] + fin) / 2):
+    for x in ((465 * K + barras[0]) / 2, (barras[1] + barras[2]) / 2):
         d.rectangle([x - 20 * K, arriba + sep, x + 20 * K, arriba + sep * 1.5], fill=ATENUADO + (130,))
 
     brillo = capa.filter(ImageFilter.GaussianBlur(6 * K))

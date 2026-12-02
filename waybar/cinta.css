@@ -62,9 +62,12 @@
  * (`sway/workspaces` no tiene caja propia donde pintarlo) */
 #custom-teto { background: linear-gradient(to right, @crimson, @rose 60%, @blush); }
 #custom-teto:hover { padding: 0 4px 0 20px; }
+/* La franja de rubor solo llega hasta donde los espacios ya son opacos (su borde redondeado
+ * acaba unos 24 px después de la insignia, que mide unos 48): si siguiera más allá, con un
+ * solo espacio y sin ventanas asomaría por las esquinas derechas de la píldora */
 #pista {
-    background: linear-gradient(to right, transparent 30px, @blush 30px, @blush 120px,
-                                transparent 120px);
+    background: linear-gradient(to right, transparent 30px, @blush 30px, @blush 90px,
+                                transparent 90px);
 }
 #workspaces {
     background: @bg;
