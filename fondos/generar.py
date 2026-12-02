@@ -2,13 +2,14 @@
 """Genera los fondos 重音テト × Gruvbox (escritorio y pantalla de bloqueo).
 
 Solo hace falta para cambiar el diseño: los PNG ya están en el repo.
-Necesita Pillow y las fuentes Noto Sans/Serif CJK JP:
+Necesita Pillow y las fuentes Noto Sans/Serif CJK JP (se buscan con fc-match):
     python3 fondos/generar.py [ancho alto]
 El aura repite la de los shaders de Ghostty (GhosttyTheme/shaders/teto.glsl):
 carmesí en la esquina inferior derecha y rubor en la superior izquierda.
 """
 import math
 import random
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,13 +24,18 @@ CARMESI, ROSA, RUBOR, VINO = (232, 74, 111), (244, 112, 142), (242, 166, 200), (
 CREMA, ATENUADO = (251, 241, 199), (168, 153, 132)
 
 
-def fuente(nombre, tam):
-    for ruta in (f"/usr/share/fonts/opentype/noto/{nombre}.ttc",
-                 f"/usr/share/fonts/google-noto-cjk/{nombre}.ttc",
-                 f"/usr/share/fonts/noto-cjk/{nombre}.ttc"):
-        if Path(ruta).exists():
-            return ImageFont.truetype(ruta, int(tam * K), index=0)  # índice 0 = JP
-    raise SystemExit(f"falta la fuente {nombre}")
+def fuente(patron, tam):
+    """Carga una fuente por patrón de fontconfig, p. ej. «Noto Sans CJK JP:bold».
+
+    Así sirve en cualquier distribución: cada una guarda Noto CJK en una carpeta distinta
+    (en Fedora, los paquetes google-noto-sans-cjk-fonts y google-noto-serif-cjk-fonts).
+    """
+    sal = subprocess.run(["fc-match", "-f", "%{family}\\n%{file}\\n%{index}", patron],
+                         capture_output=True, text=True, check=True).stdout.split("\n")
+    familia, archivo, indice = sal[0], sal[1], int(sal[2] or 0)
+    if "CJK" not in familia:
+        raise SystemExit(f"falta la fuente «{patron}» (fontconfig ofrece «{familia}» en su lugar)")
+    return ImageFont.truetype(archivo, int(tam * K), index=indice)
 
 
 def aura(cx, cy, radio, color, fuerza):
@@ -77,7 +83,7 @@ def pentagrama(img):
             d.line([(x0, y0), (x1, y1)], fill=col + (alfa,), width=max(1, int(2 * K)))
 
     # notas sobre el pentagrama
-    nota = fuente("NotoSansCJK-Bold", 64)
+    nota = fuente("Noto Sans CJK JP:bold", 64)
     rng = random.Random(401)  # 1 de abril, cumpleaños de Teto
     for t, tam, col in ((0.16, 58, CARMESI), (0.27, 46, ROSA), (0.43, 66, CARMESI),
                         (0.58, 50, RUBOR), (0.71, 60, ROSA), (0.86, 44, RUBOR)):
@@ -96,14 +102,14 @@ def letras(img):
     capa = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(capa)
     # 重音テト en vertical, grande y tenue, junto al borde derecho
-    grande = fuente("NotoSerifCJK-Bold", 150)
+    grande = fuente("Noto Serif CJK JP:bold", 150)
     x = W - 150 * K
     y = H * 0.13
     for ch in "重音テト":
         d.text((x, y), ch, font=grande, fill=VINO + (70,), anchor="mt")
         y += 168 * K
     # firma abajo a la izquierda
-    peq = fuente("NotoSansCJK-Bold", 22)
+    peq = fuente("Noto Sans CJK JP:bold", 22)
     d.text((64 * K, H - 92 * K), "KASANE TETO  ×  GRUVBOX", font=peq, fill=ATENUADO + (150,), anchor="ls")
     d.text((64 * K, H - 58 * K), "♪ 0401 · テト", font=peq.font_variant(size=int(20 * K)),
            fill=CARMESI + (190,), anchor="ls")

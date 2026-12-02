@@ -18,8 +18,8 @@ case "${1:-}" in
             dunstctl set-paused toggle
             [ "$(dunstctl is-paused)" = true ] && activo=1 || activo=0
         fi
-        # El aviso se ve también en pausa: dunst/dunstrc deja pasar los de «テト»
-        # (override_pause_level) y en mako la regla del modo solo oculta, no retiene
+        # El aviso se ve también en pausa: dunst/dunstrc y mako/config tienen una excepción
+        # para los avisos de la aplicación «テト»
         if [ "$activo" = 1 ]; then
             notify-send -u low -a テト "No molestar" "Notificaciones en pausa ♪"
         else

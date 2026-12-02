@@ -65,15 +65,17 @@ enlazar "$REPO/gtk/gtk-3.0.css" "$CFG/gtk-3.0/gtk.css"
 enlazar "$REPO/gtk/gtk-4.0.css" "$CFG/gtk-4.0/gtk.css"
 enlazar "$REPO/iconos/Teto" "$DATA/icons/Teto"
 
-# Thunar: «Abrir terminal aquí» con Ghostty
-enlazar "$REPO/thunar/teto-ghostty.desktop" "$DATA/xfce4/helpers/teto-ghostty.desktop"
+# Thunar: «Abrir terminal aquí» con Ghostty. El helper se llama como el ejecutable: si no está
+# xfce4-mime-helper, exo toma el valor de helpers.rc como nombre de programa y también funciona
+rm -f "$DATA/xfce4/helpers/teto-ghostty.desktop"
+enlazar "$REPO/thunar/ghostty.desktop" "$DATA/xfce4/helpers/ghostty.desktop"
 helpers="$CFG/xfce4/helpers.rc"
 mkdir -p "$(dirname "$helpers")"
 touch "$helpers"
 if grep '^TerminalEmulator=' "$helpers" >/dev/null; then
-    sed -i 's/^TerminalEmulator=.*/TerminalEmulator=teto-ghostty/' "$helpers"
+    sed -i 's/^TerminalEmulator=.*/TerminalEmulator=ghostty/' "$helpers"
 else
-    echo 'TerminalEmulator=teto-ghostty' >> "$helpers"
+    echo 'TerminalEmulator=ghostty' >> "$helpers"
 fi
 
 # Thunar: ruta como botones (la carpeta actual sale en el degradado de la insignia テト).

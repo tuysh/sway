@@ -1,5 +1,5 @@
-/* 重音テト × Gruvbox — colores para aplicaciones GTK4 / libadwaita
- * (pavucontrol, calculadora, Nautilus, diálogos del portal…). Mismos valores que el cromo de
+/* 重音テト × Gruvbox — colores para aplicaciones GTK4
+ * (calculadora, Nautilus, diálogos del portal y, sin libadwaita, pavucontrol…). Mismos valores que el cromo de
  * Ghostty (~/Proyectos/GhosttyTheme/gtk/teto.css) y que gtk-3.0.css.
  * Se enlaza en ~/.config/gtk-4.0/gtk.css */
 
@@ -27,6 +27,7 @@
   --sidebar-backdrop-color: #1d2021;
   --secondary-sidebar-bg-color: #1d2021;
   --secondary-sidebar-fg-color: #ebdbb2;
+  --secondary-sidebar-backdrop-color: #1d2021;
   --popover-bg-color: #32302f;
   --popover-fg-color: #ebdbb2;
   --dialog-bg-color: #32302f;
@@ -57,6 +58,9 @@
 @define-color sidebar_bg_color #1d2021;
 @define-color sidebar_fg_color #ebdbb2;
 @define-color sidebar_backdrop_color #1d2021;
+@define-color secondary_sidebar_bg_color #1d2021;
+@define-color secondary_sidebar_fg_color #ebdbb2;
+@define-color secondary_sidebar_backdrop_color #1d2021;
 @define-color popover_bg_color #32302f;
 @define-color popover_fg_color #ebdbb2;
 @define-color dialog_bg_color #32302f;
@@ -77,17 +81,24 @@ headerbar:backdrop {
 }
 
 /* Botones de la barra */
-headerbar button:hover { background-color: alpha(#e84a6f, 0.18); }
-headerbar button:active,
-headerbar button:checked { background-color: alpha(#e84a6f, 0.32); }
+headerbar button:not(.suggested-action):not(.destructive-action):not(.opaque):hover {
+  background-color: alpha(#e84a6f, 0.18);
+}
+headerbar button:not(.suggested-action):not(.destructive-action):not(.opaque):active,
+headerbar button:not(.suggested-action):not(.destructive-action):not(.opaque):checked {
+  background-color: alpha(#e84a6f, 0.32);
+}
 
-/* Botón principal en el degradado de la insignia テト */
-button.suggested-action,
-button.default {
+/* Botón principal en el degradado de la insignia テト. Solo `.suggested-action`: GTK4 pone
+ * `.default` al botón por defecto de la ventana aunque sea «Cancelar» o uno destructivo */
+button.suggested-action {
   background-image: linear-gradient(135deg, #e84a6f, #f4708e 60%, #f2a6c8);
   color: #1d2021;
   font-weight: 800;
 }
+button.suggested-action:hover { background-image: linear-gradient(135deg, #f4708e, #f2a6c8); }
+button.suggested-action:active { background-image: linear-gradient(135deg, #a92f50, #e84a6f); }
+button.suggested-action:disabled { background-image: none; opacity: 0.5; }
 
 /* Pestañas */
 tabbar tab {
@@ -103,9 +114,11 @@ tabbar tab:selected {
 }
 
 /* Menús y paleta de comandos */
-popover > contents { border: 1px solid alpha(#a92f50, 0.75); border-radius: 12px; }
+popover > arrow,
+popover > contents { border: 1px solid alpha(#a92f50, 0.75); }
+popover > contents { border-radius: 12px; }
 popover modelbutton:hover,
-popover row:hover {
+popover row.activatable:hover {
   background-image: linear-gradient(to right, alpha(#e84a6f, 0.42), alpha(#e84a6f, 0.14));
   box-shadow: inset 3px 0 0 0 #e84a6f;
 }
@@ -128,13 +141,32 @@ levelbar > trough > block.filled {
   background-image: linear-gradient(to right, #e84a6f, #f2a6c8);
 }
 
+/* Las barras de nivel conservan sus colores de aviso (bajo) y de lleno */
+levelbar > trough > block.low { background-image: none; background-color: #fabd2f; }
+levelbar > trough > block.full { background-image: none; }
+
 /* Interruptores */
 switch:checked { background-image: linear-gradient(to right, #e84a6f, #f4708e); }
+switch:disabled { background-image: none; }
 
 /* Barra de desplazamiento */
-scrollbar slider { background-color: alpha(#e84a6f, 0.55); min-width: 4px; }
+scrollbar slider { background-color: alpha(#e84a6f, 0.55); }
+scrollbar.vertical slider { min-width: 4px; }
+scrollbar.horizontal slider { min-height: 4px; }
 scrollbar slider:hover { background-color: #e84a6f; }
 
 /* Avisos */
 tooltip.background { background-color: alpha(#1d2021, 0.97); border: 1px solid #a92f50; border-radius: 10px; }
 toast { background-color: #32302f; border: 1px solid alpha(#a92f50, 0.75); border-radius: 12px; }
+
+/* ── Aplicaciones GTK4 sin libadwaita (pavucontrol) ──
+ * El tema «Default» de GTK4 lleva sus colores fijos y no lee las variables de arriba:
+ * se repiten aquí como colores literales. En libadwaita dan el mismo resultado. */
+window.background { background-color: #1d2021; color: #ebdbb2; }
+headerbar { background-color: #1d2021; color: #ebdbb2; }
+popover > contents { background-color: #32302f; color: #ebdbb2; }
+scale > trough > highlight,
+progressbar > trough > progress { border-color: transparent; }
+checkbutton > check:checked,
+checkbutton > radio:checked { background-color: #e84a6f; border-color: #a92f50; color: #1d2021; }
+switch:checked { border-color: #a92f50; }

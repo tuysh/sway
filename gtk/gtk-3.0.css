@@ -60,6 +60,10 @@ window, .background, dialog, box.vertical > statusbar {
     color: @teto_fg;
 }
 
+/* La ventana de un menú también es «.background»: sin esto las esquinas redondeadas de
+ * `menu` se rellenan con el color de fondo */
+.background.csd.popup { background-color: transparent; }
+
 label { color: inherit; }
 label:disabled, *:disabled { color: @teto_dim; }
 label.dim-label, .dim-label { color: @teto_dim; opacity: 1; }
@@ -82,7 +86,7 @@ flowbox flowboxchild:selected {
     color: @teto_bright;
 }
 row:hover { background-color: alpha(@teto_crimson, 0.10); }
-row:selected:hover { background-color: @teto_wine; }
+row:selected:hover, list row.activatable:selected:hover { background-color: @teto_wine; }
 row { transition: background-color 160ms ease; }
 
 /* Rectángulo de selección con el ratón */
@@ -139,6 +143,9 @@ headerbar .subtitle { color: @teto_dim; }
 }
 .csd.popup decoration, .csd.tiled decoration, .maximized decoration, .fullscreen decoration,
 .solid-csd decoration { border-radius: 0; box-shadow: none; }
+/* Los avisos emergentes (también los de waybar) piden decoración propia: sin sombra de ventana */
+tooltip.csd decoration { border-radius: 10px; box-shadow: none; }
+messagedialog.csd decoration { border-radius: 12px; }
 
 menubar, .menubar, actionbar {
     background-image: none;
@@ -225,7 +232,12 @@ toolbar button:checked, headerbar button:checked, button.flat:checked {
     box-shadow: inset 0 -2px 0 0 @teto_crimson;
 }
 toolbar button:checked label, headerbar button:checked label, button.flat:checked label { color: @teto_bright; }
-toolbar button:active, headerbar button:active { background-color: alpha(@teto_crimson, 0.32); background-image: none; color: @teto_bright; }
+toolbar button:active, headerbar button:active, button.flat:active {
+    background-color: alpha(@teto_crimson, 0.32);
+    background-image: none;
+    color: @teto_bright;
+}
+toolbar button:active label, headerbar button:active label, button.flat:active label { color: @teto_bright; }
 button.suggested-action, button.default {
     background-image: linear-gradient(135deg, @teto_crimson, @teto_rose 60%, @teto_blush);
     background-color: @teto_crimson;
@@ -235,6 +247,13 @@ button.suggested-action, button.default {
 }
 button.suggested-action label { color: @teto_bg; }
 button.suggested-action:hover { background-image: linear-gradient(135deg, @teto_rose, @teto_blush); }
+button.suggested-action:disabled, button.default:disabled, button.destructive-action:disabled {
+    background-image: none;
+    background-color: @teto_bg1;
+    color: @teto_dim;
+    border-color: @teto_bg3;
+}
+button.suggested-action:disabled label, button.default:disabled label { color: @teto_dim; }
 button.destructive-action { background-image: none; background-color: @teto_wine; color: @teto_bright; border-color: @teto_wine; }
 button.destructive-action:hover { background-color: @teto_crimson; color: @teto_bg; }
 button.circular { border-radius: 9999px; }
@@ -247,6 +266,12 @@ headerbar button.titlebutton.close:hover { background-color: @teto_crimson; colo
 .linked > button:first-child { border-radius: 10px 0 0 10px; }
 .linked > button:last-child { border-radius: 0 10px 10px 0; }
 .linked > button:only-child { border-radius: 10px; }
+.linked.vertical > button { border-radius: 0; }
+.linked.vertical > button:first-child { border-radius: 10px 10px 0 0; }
+.linked.vertical > button:last-child { border-radius: 0 0 10px 10px; }
+.linked.vertical > button:only-child { border-radius: 10px; }
+.linked:not(.vertical) > entry:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.linked:not(.vertical) > entry:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 /* ── Campos de texto ───────────────────────────── */
 entry, spinbutton {
@@ -260,7 +285,7 @@ entry, spinbutton {
     padding-right: 10px;
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-entry:focus, spinbutton:focus-within {
+entry:focus, spinbutton:focus {
     border-color: @teto_crimson;
     box-shadow: 0 0 0 2px alpha(@teto_crimson, 0.25);
 }
@@ -269,6 +294,8 @@ entry image { color: @teto_dim; }
 entry image:hover { color: @teto_crimson; }
 entry progress { border-bottom: 2px solid @teto_crimson; background: none; box-shadow: none; }
 spinbutton entry, spinbutton button { border: none; background-color: transparent; box-shadow: none; }
+spinbutton entry:focus { box-shadow: none; }
+spinbutton button:disabled { background-color: transparent; }
 spinbutton { padding: 0; }
 spinbutton entry { padding-left: 10px; }
 
@@ -307,7 +334,12 @@ menu menuitem accelerator { color: alpha(@teto_dim, 0.8); }
 menu menuitem:disabled, menu menuitem:disabled label { color: alpha(@teto_dim, 0.6); }
 menu menuitem arrow { color: @teto_dim; }
 menu menuitem check, menu menuitem radio { background-color: transparent; border-color: @teto_line; }
-menu menuitem check:checked, menu menuitem radio:checked { color: @teto_crimson; background-color: transparent; border-color: transparent; }
+menu menuitem check:checked, menu menuitem radio:checked {
+    color: @teto_crimson;
+    background-image: none;
+    background-color: transparent;
+    border-color: transparent;
+}
 menu separator, .menu separator { background-color: @teto_line; margin: 5px 6px; min-height: 1px; }
 menu > arrow { background-color: @teto_bg2; color: @teto_dim; border: none; }
 
@@ -509,7 +541,7 @@ vte-terminal {
 .thunar toolbar entry:focus { background-color: @teto_bg2; }
 .thunar toolbar entry image.left { color: @teto_crimson; }
 
-/* Ruta en botones (Ver ▸ Estilo de la barra de ubicación ▸ Botones):
+/* Ruta en botones (Ver ▸ Selector de ubicación ▸ Estilo de botones):
  * cada carpeta es una píldora; la actual, en el degradado de la insignia テト */
 .thunar .path-bar { margin: 0 2px; }
 .thunar .path-bar button, .thunar .location-button {
@@ -536,7 +568,11 @@ vte-terminal {
 }
 .thunar .path-bar button:checked label, .thunar .path-bar button:checked image,
 .thunar .location-button:checked label, .thunar .location-button:checked image { color: @teto_bg; }
-.thunar .path-bar button.slider-button { padding: 3px 4px; color: @teto_crimson; }
+.thunar .path-bar button:active label, .thunar .location-button:active label { color: @teto_bright; }
+.thunar .path-bar button:checked:active label, .thunar .location-button:checked:active label { color: @teto_bg; }
+/* Flechas para desplazar la ruta cuando no cabe (botones normales; las carpetas son «toggle») */
+.thunar .path-bar > button:not(.toggle) { padding: 3px 4px; }
+.thunar .path-bar > button:not(.toggle):hover { color: @teto_crimson; }
 
 /* Panel lateral: más oscuro que la vista, como la parte izquierda de la barra */
 .thunar .sidebar, .thunar .shortcuts-pane, .thunar .shortcuts-pane .view {
@@ -553,9 +589,11 @@ vte-terminal {
     border: none;
     border-radius: 9999px;
 }
-.thunar .disk-space-usage-bar.trough { background-image: none; background-color: @teto_bg3; }
-.thunar .disk-space-usage-bar--warning { background-image: none; background-color: @teto_yellow; }
-.thunar .disk-space-usage-bar--error { background-image: none; background-color: @teto_crimson; }
+/* El carril lo pinta Thunar solo con las clases «view trough» */
+.thunar .shortcuts-pane .view.trough { background-image: none; background-color: @teto_bg3; border-radius: 9999px; }
+/* Disco casi lleno: amarillo; lleno: vino (misma especificidad que la regla de arriba, van después) */
+.thunar .disk-space-usage-bar.disk-space-usage-bar--warning { background-image: none; background-color: @teto_yellow; }
+.thunar .disk-space-usage-bar.disk-space-usage-bar--error { background-image: none; background-color: @teto_wine; }
 
 /* Vista de archivos: el fondo de Ghostty */
 .thunar .standard-view, .thunar .standard-view .view {
@@ -584,7 +622,15 @@ vte-terminal {
 }
 .thunar .standard-view treeview.view:active { background-color: transparent; }
 /* Al arrastrar sobre la vista */
-.thunar .standard-view:drop(active) { border: 2px solid @teto_crimson; box-shadow: inset 0 0 12px alpha(@teto_crimson, 0.25); }
+.thunar .standard-view:drop(active) { border: 2px solid @teto_crimson; }
+
+/* Rectángulo de selección con el ratón: la vista lo pinta con las clases «view rubberband»,
+ * así que sin esta regla heredaría el fondo opaco de la vista y taparía los archivos */
+.thunar .standard-view .view.rubberband,
+.thunar .split-view-inactive-pane .view.rubberband {
+    background-color: alpha(@teto_crimson, 0.18);
+    border: 1px solid @teto_crimson;
+}
 
 /* Vista dividida (F3): el panel inactivo se apaga al fondo de la barra */
 .thunar .split-view-inactive-pane .view,
@@ -597,16 +643,9 @@ vte-terminal {
 /* Pestañas de Thunar */
 .thunar notebook > header { background-color: @teto_bg; border-bottom: 1px solid @teto_bg3; }
 
-/* Indicador SSH de la terminal integrada */
-label#ssh-indicator {
-    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose);
-    color: @teto_bg;
-    border-radius: 8px;
-    padding: 2px 8px;
-}
+/* Indicador SSH de la terminal integrada: el color (vino, vía @theme_selected_*) y el
+ * relleno los fija el propio Thunar con más prioridad; aquí solo se redondea */
+label#ssh-indicator { background-image: none; border-radius: 8px; }
 
 /* Barra de estado: «9 carpetas | Espacio libre…» */
 .thunar statusbar { min-height: 26px; }
-
-/* Diálogos de progreso de copia/movimiento */
-.thunar-progress-view progressbar progress { background-image: linear-gradient(to right, @teto_crimson, @teto_blush); }

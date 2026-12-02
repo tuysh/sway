@@ -52,7 +52,7 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `fondos/*.png` | `~/.local/share/backgrounds/` |
 | `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
 | `scripts/bloquear.sh`, `scripts/notificaciones.sh` | `~/.config/sway/` (los llaman los atajos) |
-| `thunar/teto-ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
+| `thunar/ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
 | `sddm/teto/` (copia, con `scripts/login.sh`) | `/usr/local/share/sddm/themes/teto` |
 
 `enlazar` (en `install.sh`) respalda como `.bak.<fecha>` cualquier archivo normal que encuentre
@@ -97,14 +97,16 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
 ### Valores acoplados entre archivos
 
 - **Márgenes:** `gaps outer 4` + `gaps inner 8` (`40-apariencia.conf`) = 12 px, igual que
-  `margin-left/right` de `waybar/config.jsonc`. Los mismos números se repiten en `install.sh`.
+  `margin-left/right` de `waybar/comun.jsonc`. Los mismos números se repiten en `install.sh`.
 - **Terminal desplegable:** el `app_id` `teto.desplegable` aparece en el atajo y en la regla
   `for_window` de `45-flotantes.conf` (Ghostty exige un `--class` con formato `a.b`).
 - **Fuente:** waybar, rofi y sway usan «JetBrainsMono Nerd Font», instalada por `scripts/fuentes.sh`
   en `~/.local/share/fonts`. Sin ella los iconos de la barra salen como cuadros.
 - **Atajos:** `README.md` tiene la tabla completa de atajos; actualízala al cambiar un `bindsym`.
-- **Tema de iconos:** el nombre `Teto` se repite en `iconos/Teto/index.theme`,
-  `scripts/modo-oscuro.sh`, `rofi/config.rasi`, `dunst/dunstrc` y `mako/config`.
+- **Tema de iconos:** el nombre `Teto` es el de la carpeta (`iconos/Teto/`, destino
+  `icons/Teto` en `install.sh`, ruta en `iconos/generar.py`) y se repite en
+  `iconos/Teto/index.theme`, `scripts/modo-oscuro.sh`, `rofi/config.rasi` y `dunst/dunstrc`.
+  mako no puede usarlo: solo busca en carpetas con el tamaño en el nombre (`48x48/…`).
 - **Fondos:** `~/.local/share/backgrounds/teto.png` (`40-apariencia.conf`) y `teto-bloqueo.png`
   (`swaylock/config`).
 - **Radios:** ventanas 12 px (`corner_radius`), rofi 16 px, notificaciones 14 px. Los
@@ -116,7 +118,9 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
 ### Paleta
 
 Tomada de `~/Proyectos/GhosttyTheme` (repo aparte con el tema de Ghostty; su `install.sh` copia en
-vez de enlazar) y repetida a mano en waybar, rofi, GTK y `40-apariencia.conf`:
+vez de enlazar) y repetida a mano en waybar, rofi (también `energia.sh`), GTK,
+`40-apariencia.conf`, `50-swayfx.conf`, dunst, mako, swaylock y swaynag (estos dos sin `#`),
+`sddm/teto/Main.qml` y los dos `generar.py` (tras cambiarlos hay que regenerar iconos y fondos):
 
 | Uso | Color |
 |---|---|
@@ -202,8 +206,9 @@ No hay `icon-theme.cache`: GTK lee la carpeta directamente.
 Los iconos de la bandeja de la barra también salen de este tema: las aplicaciones mandan un
 nombre de icono y waybar lo busca en el tema activo. blueman usa `blueman-tray` (encendido),
 `blueman-active` (conectado) y `blueman-disabled` (apagado); para cambiar los de otra aplicación
-de la bandeja basta añadir SVG con los nombres que pida (búscalos en su código o en
-`/usr/share/icons/hicolor`).
+de la bandeja hay que añadir en `iconos/generar.py` los nombres que pida (búscalos en su
+código o en `/usr/share/icons/hicolor`) y regenerar: el generador borra de esas carpetas
+cualquier SVG que no escriba él.
 
 ### Inicio de sesión (SDDM)
 

@@ -5,6 +5,6 @@ Encoding=UTF-8
 Type=X-XFCE-Helper
 X-XFCE-Category=TerminalEmulator
 X-XFCE-Commands=ghostty
-X-XFCE-CommandsWithParameter=ghostty -e "%s"
+X-XFCE-CommandsWithParameter=ghostty -e %s
 Icon=com.mitchellh.ghostty
 Name=Ghostty

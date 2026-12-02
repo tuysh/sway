@@ -204,6 +204,9 @@ def main():
     (DISP / "drive-removable-media.svg").write_text(usb())
     (DISP / "drive-removable-media-usb.svg").write_text(usb())
     (DEST / "user-desktop.svg").write_text(carpeta(MONITOR))
+    # «Examinar la red» del panel lateral de Thunar y los servidores remotos
+    for nombre in ("network-workgroup", "network-server"):
+        (DEST / f"{nombre}.svg").write_text(carpeta(EMBLEMAS["folder-remote"]))
     (DEST / "user-trash.svg").write_text(papelera(False))
     (DEST / "user-trash-full.svg").write_text(papelera(True))
     # Bluetooth: blueman pide blueman-tray / -active / -disabled para la bandeja

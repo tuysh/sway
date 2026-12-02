@@ -16,7 +16,6 @@ border-color=#a92f50
 progress-color=over #e84a6f66
 icons=1
 max-icon-size=48
-icon-path=~/.local/share/icons/Teto
 format=<b>%s</b>\n%b
 default-timeout=6000
 group-by=app-name
@@ -34,3 +33,7 @@ default-timeout=0
 
 [mode=no-molestar]
 invisible=1
+
+# El aviso de scripts/notificaciones.sh sí se ve (va después de la regla del modo y gana)
+[mode=no-molestar app-name="テト"]
+invisible=0
