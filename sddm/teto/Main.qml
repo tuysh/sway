@@ -51,10 +51,13 @@ Rectangle {
     readonly property real radioBarras: diametro / 2 + 27 * u
     readonly property int barras: 72
 
-    property int sesion: sessionModel.lastIndex
+    // La última sesión usada; si SDDM no recuerda ninguna da -1, y entonces va la primera
+    property int sesion: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property string aviso: ""
     property bool fallo: false
     property bool dentro: false
+    // Se mandó la contraseña y SDDM aún no ha contestado
+    property bool pendiente: false
 
     // Usuarios: SDDM los detecta (cuentas normales del equipo) y los da en userModel.
     // «elegido» es la posición en esa lista; «manual» es «otra cuenta», para escribir el nombre
@@ -101,19 +104,36 @@ Rectangle {
     }
 
     function entrar() {
-        if (raiz.dentro) return
+        // ni dos veces seguidas mientras SDDM comprueba, ni sin nombre de cuenta
+        if (raiz.dentro || raiz.pendiente) return
+        var nombre = raiz.manual ? usuario.text.trim() : raiz.actual.nombre
+        if (nombre === "") {
+            usuario.forceActiveFocus()
+            return
+        }
         raiz.fallo = false
         raiz.aviso = "Comprobando…"
-        sddm.login(raiz.manual ? usuario.text : raiz.actual.nombre, clave.text, raiz.sesion)
+        raiz.pendiente = true
+        espera.restart()
+        sddm.login(nombre, clave.text, raiz.sesion)
+    }
+    // Por si SDDM no llegara a contestar: que la pantalla no se quede en «Comprobando…»
+    Timer {
+        id: espera
+        interval: 20000
+        onTriggered: if (raiz.pendiente) { raiz.pendiente = false; raiz.aviso = "" }
     }
 
     // Pasa a la cuenta anterior o siguiente; después de la última va «otra cuenta»
     function cambiarUsuario(paso) {
+        if (cuentas === 0) return       // solo existe «otra cuenta»: no hay a dónde ir
         var n = cuentas + 1
         var pos = ((manual ? cuentas : elegido) + paso + n) % n
         elegir(pos)
     }
     function elegir(pos) {
+        // si había una comprobación en marcha, su respuesta ya no es para esta cuenta
+        raiz.pendiente = false
         raiz.fallo = false
         raiz.aviso = ""
         clave.text = ""
@@ -132,12 +152,16 @@ Rectangle {
     Connections {
         target: sddm
         function onLoginSucceeded() {
+            raiz.pendiente = false
             raiz.dentro = true
             raiz.fallo = false
             raiz.aviso = "que empiece la canción"
             raiz.energia = 1.6
         }
         function onLoginFailed() {
+            // la respuesta de una cuenta que ya no está elegida no se le achaca a la nueva
+            if (!raiz.pendiente) return
+            raiz.pendiente = false
             clave.text = ""
             raiz.fallo = true
             raiz.aviso = "Contraseña incorrecta"
@@ -230,33 +254,38 @@ Rectangle {
         // QtQuick básico solo recorta en rectángulo (y el lienzo, Canvas, no endereza las fotos
         // de teléfono): el círculo se arma con tiras de un píxel de alto, cada una recortada al
         // ancho del círculo a su altura. El aro de encima tapa el escalón del borde
-        Repeater {
-            model: retrato.conFoto ? Math.ceil(retrato.filas / retrato.paso) : 0
-            Item {
-                readonly property real radio: retrato.filas / 2 - 1
-                readonly property int arriba: index * retrato.paso
-                // distancia al centro del borde más lejano de la tira (mide un píxel de más: se
-                // pisa con la siguiente para que no se abran rendijas mientras el retrato cambia
-                // de tamaño)
-                readonly property real lejos: Math.max(Math.abs(arriba - retrato.filas / 2),
-                                                       Math.abs(arriba + retrato.paso + 1 - retrato.filas / 2))
-                readonly property real media: Math.sqrt(Math.max(0, radio * radio - lejos * lejos))
-                x: Math.round(retrato.filas / 2 - media)
-                y: arriba
-                width: Math.round(2 * media)
-                height: retrato.paso + 1
-                clip: true
-                visible: width > 0
-                Image {
-                    x: -parent.x
-                    y: -parent.y
-                    width: retrato.filas
-                    height: retrato.filas
-                    source: retrato.origen
-                    sourceSize: retrato.carga
-                    autoTransform: true
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: false
+        Item {
+            anchors.fill: parent
+            visible: retrato.conFoto
+            // las tiras se crean una vez; al cambiar de cuenta solo cambia su imagen
+            Repeater {
+                model: Math.ceil(retrato.filas / retrato.paso)
+                Item {
+                    readonly property real radio: retrato.filas / 2 - 1
+                    readonly property int arriba: index * retrato.paso
+                    // distancia al centro del borde más lejano de la tira (mide un píxel de más: se
+                    // pisa con la siguiente para que no se abran rendijas mientras el retrato cambia
+                    // de tamaño)
+                    readonly property real lejos: Math.max(Math.abs(arriba - retrato.filas / 2),
+                                                           Math.abs(arriba + retrato.paso + 1 - retrato.filas / 2))
+                    readonly property real media: Math.sqrt(Math.max(0, radio * radio - lejos * lejos))
+                    x: Math.round(retrato.filas / 2 - media)
+                    y: arriba
+                    width: Math.round(2 * media)
+                    height: retrato.paso + 1
+                    clip: true
+                    visible: width > 0
+                    Image {
+                        x: -parent.x
+                        y: -parent.y
+                        width: retrato.filas
+                        height: retrato.filas
+                        source: retrato.conFoto ? retrato.origen : ""
+                        sourceSize: retrato.carga
+                        autoTransform: true
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: false
+                    }
                 }
             }
         }
@@ -568,8 +597,8 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            // el nombre de la cuenta, solo si dice algo que el nombre completo no diga ya
-            visible: !raiz.manual && raiz.actual.nombre.toLowerCase() !== raiz.actual.titulo.toLowerCase()
+            // el nombre de la cuenta (el equipo ya está en la esquina)
+            visible: !raiz.manual
             text: "@" + raiz.actual.nombre
             color: raiz.atenuado
             font { family: raiz.fuente; pixelSize: 14 * ut; weight: Font.Medium }
@@ -605,6 +634,9 @@ Rectangle {
             radius: height / 2
             color: raiz.cristal
             border { width: 1.5 * u; color: usuario.activeFocus ? raiz.carmesi : raiz.bordeVino }
+            // debajo del texto (va antes): un clic en el borde del campo le da el foco, y sobre
+            // el texto manda el propio TextInput, que coloca el cursor y deja seleccionar
+            MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: usuario.forceActiveFocus() }
             Text {
                 id: iconoUsuario
                 anchors { left: parent.left; leftMargin: 22 * u; verticalCenter: parent.verticalCenter }
@@ -643,7 +675,6 @@ Rectangle {
                 color: raiz.atenuado
                 font { family: raiz.fuente; pixelSize: 16 * u; weight: Font.Medium }
             }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: usuario.forceActiveFocus() }
         }
 
         // Contraseña: un pentagrama en el que cada tecla deja una nota. La altura de cada nota
@@ -705,7 +736,8 @@ Rectangle {
                             id: nota
                             width: 17 * u
                             height: notas.height
-                            readonly property int altura: campoClave.alturas[index % campoClave.alturas.length]
+                            // al borrarse una nota su índice pasa a -1 un instante
+                            readonly property int altura: index >= 0 ? campoClave.alturas[index % campoClave.alturas.length] : 0
                             readonly property bool haciaAbajo: altura > 0
                             readonly property color tinta: raiz.mezcla(raiz.brillante, raiz.rubor, (index % 4) / 4)
                             Item {
@@ -780,9 +812,12 @@ Rectangle {
                 // Flechas arriba/abajo, o izquierda/derecha con el campo vacío: cambiar de cuenta
                 Keys.onUpPressed: raiz.cambiarUsuario(-1)
                 Keys.onDownPressed: raiz.cambiarUsuario(1)
-                Keys.onLeftPressed: function (event) { if (clave.text.length === 0) raiz.cambiarUsuario(-1); else event.accepted = false }
-                Keys.onRightPressed: function (event) { if (clave.text.length === 0) raiz.cambiarUsuario(1); else event.accepted = false }
+                Keys.onLeftPressed: if (clave.text.length === 0) raiz.cambiarUsuario(-1)
+                Keys.onRightPressed: if (clave.text.length === 0) raiz.cambiarUsuario(1)
                 Keys.onEscapePressed: clave.text = ""
+                // El cursor de verdad, siempre al final: el que se ve está tras la última nota,
+                // y si Inicio o una flecha lo movieran se escribiría en medio sin notarlo
+                onCursorPositionChanged: if (cursorPosition !== text.length) cursorPosition = text.length
                 Keys.onReturnPressed: raiz.entrar()
                 Keys.onEnterPressed: raiz.entrar()
             }
