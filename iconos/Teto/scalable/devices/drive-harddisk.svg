@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs>
+  <linearGradient id="frente" x1="10" y1="46" x2="118" y2="114" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e84a6f"/><stop offset="0.6" stop-color="#f4708e"/><stop offset="1" stop-color="#f2a6c8"/>
+  </linearGradient>
+  <linearGradient id="fondo" x1="0" y1="22" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#a92f50"/><stop offset="1" stop-color="#7a2139"/>
+  </linearGradient>
+  <linearGradient id="brillo" x1="0" y1="46" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect x="12" y="38" width="104" height="56" rx="12" fill="url(#fondo)"/><rect x="12" y="34" width="104" height="52" rx="12" fill="url(#frente)"/><path fill="url(#brillo)" d="M12 46c0-6.6 5.4-12 12-12h80c6.6 0 12 5.4 12 12v2H12z"/><g stroke="#1d2021" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"><path d="M28 60h40M28 70h28"/></g><circle cx="98" cy="64" r="6" fill="#fbf1c7"/></svg>
