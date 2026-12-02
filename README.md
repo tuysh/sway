@@ -33,7 +33,8 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `config.d/50-swayfx.conf` — esquinas redondeadas, sombras y desenfoque (solo con SwayFX).
 - `scripts/swayfx.sh` — reemplaza sway por SwayFX con `rpm-ostree` (requiere reiniciar).
 - `waybar/` — barra con varios diseños intercambiables (ver «Diseños de la barra»).
-- `rofi/` — tema del lanzador y menú de energía (`energia.sh`).
+- `rofi/` — tema del lanzador (con el estandarte 重音テト a la izquierda) y menú de energía
+  (`energia.sh`).
 - `gtk/` — tema Teto sobre Adwaita oscuro para Thunar y el resto de aplicaciones GTK3/GTK4.
 - `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo, discos y Bluetooth (bandeja y
   aplicación de blueman) en la paleta; el resto se hereda de Adwaita. Se regenera con
@@ -51,13 +52,15 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `scripts/fuentes.sh` — instala JetBrainsMono Nerd Font en `~/.local/share/fonts`.
 
+![Lanzador](capturas/lanzador.png)
+
 ![Inicio de sesión](capturas/login.png)
 
 ## Un mismo estilo en todo
 
 | Motivo | Dónde aparece |
 |---|---|
-| Degradado carmesí→rosa con texto oscuro | Insignia テト, espacio activo, carpeta actual en la ruta de Thunar, botones principales, carpetas, botón «Entrar» del login |
+| Degradado carmesí→rosa con texto oscuro | Insignia テト y su versión grande en el lanzador, espacio activo, carpeta actual en la ruta de Thunar, botones principales, carpetas, botón «Entrar» del login |
 | Línea carmesí→rubor que se desvanece | Barra de título de Ghostty, barra de Thunar, cabeceras GTK |
 | Selección con barrita carmesí a la izquierda | rofi, panel lateral de Thunar, menús contextuales |
 | Islas oscuras con borde vino y esquinas de 12–16 px | Módulos de waybar, rofi, notificaciones, menús, campos de texto, login |
@@ -113,13 +116,18 @@ cambian según el diseño. Para elegir: `Super+Shift+W`, clic derecho en la insi
 `waybar/cambiar.sh <nombre>`. La insignia abre el lanzador con clic izquierdo y el menú de
 energía con clic central.
 
+En `cinta`: la canción (cualquier reproductor MPRIS) se pausa con clic, pasa a la siguiente con
+clic derecho y a la anterior con clic central; el orbe amarillo de «no molestar» solo aparece
+mientras las notificaciones están en pausa (clic para reanudarlas); el orbe de energía abre el
+menú y con clic derecho bloquea; la rueda sobre brillo o volumen los ajusta.
+
 ![Diseños de la barra](waybar/vista-previa.png)
 
 | Diseño | Idea |
 |---|---|
 | `kanji` | Sin iconos: etiquetas en kanji (音 sonido, 波 wifi, 電 batería) y fecha japonesa |
 | `capsulas` | Cada dato en su cápsula, con el icono en un disco degradado |
-| `cinta` | Segmentos solapados que van del vino al rosa |
+| `cinta` | Toda la barra en segmentos solapados: insignia → espacios → ventana activa a la izquierda; brillo, Bluetooth, volumen, red y batería del vino al rosa a la derecha; canción que suena, «no molestar» y botón de energía |
 | `orbes` | Círculos de un icono que se despliegan al pasar el cursor (deslizadores de volumen y brillo) |
 | `neon` | Píldoras de cristal oscuro con contorno y texto luminosos |
 | `islas` | El diseño original: islas sobrias con iconos clásicos |

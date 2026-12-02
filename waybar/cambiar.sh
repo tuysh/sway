@@ -28,7 +28,8 @@ case "${1:-}" in
         fila=0
         for i in "${!DISENOS[@]}"; do [[ "${DISENOS[$i]}" == "$actual" ]] && fila=$i; done
         sel="$(for n in "${DISENOS[@]}"; do printf '%s — %s\n' "$n" "$(desc "$n")"; done \
-            | rofi -dmenu -i -p "barra" -selected-row "$fila" -theme-str 'window { width: 900px; }')" || exit 0
+            | rofi -dmenu -i -p "barra" -selected-row "$fila" -theme-str "window { width: 900px; } listview { lines: ${#DISENOS[@]}; } element-icon { enabled: false; }
+                           mode-switcher { enabled: false; } textbox-ayuda { enabled: false; }")" || exit 0
         elegido="${sel%% *}" ;;
     *)
         elegido="$1" ;;

@@ -17,6 +17,7 @@ apagar='󰐥  Apagar'
 encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/')" || true
 
 tema='window { width: 380px; }
+      estandarte { enabled: false; } textbox-ayuda { enabled: false; }
       listview { lines: 5; }
       element { padding: 10px 14px; }
       element-icon { enabled: false; }
@@ -26,6 +27,7 @@ tema='window { width: 380px; }
       mode-switcher { enabled: false; }'
 
 tema_confirmar='window { width: 380px; } listview { lines: 2; } mode-switcher { enabled: false; }
+                estandarte { enabled: false; } textbox-ayuda { enabled: false; }
                 element { padding: 10px 14px; } element-icon { enabled: false; }
                 element-text { font: "JetBrainsMono Nerd Font Bold 12"; }
                 inputbar { children: [ prompt ]; }'

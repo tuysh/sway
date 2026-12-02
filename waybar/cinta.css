@@ -1,53 +1,146 @@
-/* cinta — segmentos solapados que van del vino al rosa.
- * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado. */
+/* cinta — toda la barra hecha de segmentos solapados.
+ * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado y le deja
+ * una sombra, así que la cinta siempre «avanza» hacia la derecha:
+ *   izquierda  insignia テト → espacios → ventana activa
+ *   centro     fecha → hora
+ *   derecha    brillo → Bluetooth → volumen → red → batería, del vino profundo al rubor
+ * A los lados de la cinta de estado van dos orbes: la bandeja y la energía. */
 @import "comun.css";
 
-#cinta, #reloj { border-radius: 14px; }
+/* Escala de la cinta de estado (los dos primeros pasos oscurecen el vino de la paleta) */
+@define-color paso1 #5e1a30;
+@define-color paso2 #84243f;
+@define-color paso3 @wine;
+@define-color paso4 @crimson;
 
-#pulseaudio, #network, #battery, #clock {
+/* ── Forma común de los segmentos ──────────────── */
+#workspaces,
+#clock,
+#backlight, #bluetooth, #pulseaudio, #network, #battery {
     border-radius: 14px 0 0 14px;
-    padding: 0 28px 0 16px;
+    margin-left: -14px;
+    box-shadow: -5px 0 6px -3px alpha(black, 0.45);
     font-weight: 700;
 }
+#backlight, #bluetooth, #pulseaudio, #network, #battery, #clock {
+    padding: 0 28px 0 16px;
+}
 
-/* Derecha: vino → carmesí → rosa */
-#pulseaudio {
-    background: @wine;
-    color: @bright;
+/* ── Izquierda: insignia → espacios → ventana ──── */
+#custom-teto {
+    border-radius: 14px 0 0 14px;
+    padding: 0 28px 0 16px;
 }
-#network {
-    background: @crimson;
-    color: @bg;
-    margin-left: -14px;
+#custom-teto:hover { padding: 0 28px 0 20px; }
+#workspaces {
+    background: alpha(@bg, 0.94);
+    border: none;
+    padding: 0 8px;
 }
-#battery {
-    background: linear-gradient(to right, @rose, @blush);
-    color: @bg;
-    margin-left: -14px;
-    padding-right: 16px;
+/* El título no puede usar el margen negativo (waybar lo mete en una caja que lo recortaría):
+ * la caja continúa el color de los espacios y la etiqueta redondeada va encima */
+#window {
+    background: alpha(@bg, 0.94);
+    border-radius: 0 14px 14px 0;
+}
+#window label {
+    background: alpha(@crimson, 0.20);
+    color: @fg;
     border-radius: 14px;
+    padding: 0 18px 0 16px;
+    font-weight: 600;
 }
-#pulseaudio.muted { color: alpha(@bright, 0.55); }
-#battery.critical:not(.charging) {
-    background: @bright;
-    color: @crimson;
-    animation: alerta 0.9s ease-in-out infinite alternate;
+/* Sin ventanas en el espacio: el título desaparece y los espacios cierran la cinta */
+window#waybar.empty #window, window#waybar.empty #window label {
+    background: transparent;
+    padding: 0;
 }
+window#waybar.empty #workspaces { border-radius: 14px; }
 
-/* Centro: fecha oscura + hora en degradado */
+/* ── Centro: fecha oscura → hora en degradado ──── */
 #clock.fecha {
     background: alpha(@bg, 0.94);
     color: @fg;
+    font-size: 13px;
     font-weight: 600;
     margin-left: 0;
+    box-shadow: none;
 }
 #clock {
     background: linear-gradient(to right, @crimson, @rose 70%, @blush);
     color: @bg;
     font-size: 14px;
     font-weight: 900;
-    margin-left: -14px;
     padding-right: 18px;
     border-radius: 14px;
 }
-#clock.fecha { font-size: 13px; border-radius: 14px 0 0 14px; padding: 0 28px 0 16px; }
+#clock.fecha { border-radius: 14px 0 0 14px; padding-right: 28px; }
+
+/* ── Derecha: cinta de estado ──────────────────── */
+/* El hueco inicial compensa el margen negativo del primer segmento, sea cual sea
+ * (sin pantalla integrada no hay brillo; sin adaptador no hay Bluetooth) */
+#cinta { padding-left: 14px; }
+#backlight  { background: @paso1; color: @bright; }
+#bluetooth  { background: @paso2; color: @bright; padding-right: 26px; }
+#pulseaudio { background: @paso3; color: @bright; }
+#network    { background: @paso4; color: @bg; }
+#battery {
+    background: linear-gradient(to right, @rose, @blush);
+    color: @bg;
+    padding-right: 16px;
+    border-radius: 14px;
+}
+/* El primer segmento visible no tiene nada debajo: sin sombra */
+#cinta > *:first-child { box-shadow: none; }
+
+/* Estados */
+#bluetooth.off, #bluetooth.disabled { color: alpha(@bright, 0.45); }
+#bluetooth.connected { color: @blush; }
+#pulseaudio.muted { color: alpha(@bright, 0.5); }
+#network.disconnected { color: alpha(@bg, 0.55); }
+#battery.warning:not(.charging) { background: @yellow; }
+/* Crítica: late entre crema y amarillo (cambia el color, no la opacidad, para que no se
+ * transparente el segmento de debajo) */
+#battery.critical:not(.charging) {
+    background: @bright;
+    color: @crimson;
+    animation: critica 0.9s ease-in-out infinite alternate;
+}
+@keyframes critica {
+    from { background-color: @bright; }
+    to   { background-color: @yellow; }
+}
+
+/* ── Orbes: bandeja, energía, no molestar ──────── */
+#bandeja {
+    border: none;
+    border-radius: 18px;
+    padding: 0;
+}
+#custom-flecha { min-width: 36px; padding: 0; }
+#tray { padding: 0 4px 0 12px; }
+
+#custom-energia, #custom-silencio {
+    min-width: 36px;
+    padding: 0;
+    border-radius: 18px;
+    font-size: 16px;
+    background: alpha(@bg, 0.94);
+    color: @crimson;
+    transition: background 200ms ease, color 200ms ease;
+}
+#custom-energia:hover {
+    background: linear-gradient(135deg, @crimson, @rose);
+    color: @bg;
+}
+#custom-silencio.activo { background: @yellow; color: @bg; }
+
+/* ── Música ────────────────────────────────────── */
+#mpris {
+    background: alpha(@bg, 0.94);
+    color: @fg;
+    border-radius: 14px;
+    padding: 0 16px;
+    font-weight: 600;
+}
+#mpris.paused { color: @dim; }

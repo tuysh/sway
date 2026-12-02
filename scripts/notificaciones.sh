@@ -20,6 +20,8 @@ case "${1:-}" in
         fi
         # El aviso se ve también en pausa: dunst/dunstrc y mako/config tienen una excepción
         # para los avisos de la aplicación «テト»
+        # La barra muestra un orbe mientras dura (waybar/silencio.sh): que se entere ya
+        pkill -RTMIN+8 -x waybar 2>/dev/null || true
         if [ "$activo" = 1 ]; then
             notify-send -u low -a テト "No molestar" "Notificaciones en pausa ♪"
         else

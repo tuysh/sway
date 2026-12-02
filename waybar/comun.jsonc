@@ -35,5 +35,23 @@
     "modules": ["custom/flecha", "tray"]
   },
   "custom/flecha": { "format": "󰅁", "tooltip": false },
+
+  // Orbe de energía: abre el menú de rofi (bloquear, suspender, salir, reiniciar, apagar)
+  "custom/energia": {
+    "format": "󰐥",
+    "tooltip-format": "Energía",
+    "on-click": "~/.config/rofi/energia.sh",
+    "on-click-right": "~/.config/sway/bloquear.sh"
+  },
+
+  // «No molestar»: solo aparece mientras las notificaciones están en pausa.
+  // scripts/notificaciones.sh avisa con la señal 8 para que cambie al instante
+  "custom/silencio": {
+    "exec": "~/.config/waybar/silencio.sh",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 8,
+    "on-click": "~/.config/sway/notificaciones.sh silencio"
+  },
   "tray": { "icon-size": 16, "spacing": 10 }
 }

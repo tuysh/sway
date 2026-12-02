@@ -145,13 +145,29 @@ enlaces relativos `config.jsonc` y `style.css` (se versionan como enlaces). `way
 los reapunta y recarga waybar con `SIGUSR2`; sin argumentos abre un menú de rofi, `lista` los
 enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia テト.
 
-- La parte izquierda de la barra, la bandeja plegable y la paleta viven en `comun.jsonc` y
-  `comun.css`; cada diseño hace `"include": ["~/.config/waybar/comun.jsonc"]` y
-  `@import "comun.css";` y solo define el centro y la derecha. Al usuario le gusta la parte
-  izquierda tal como está: no la cambies sin que lo pida.
+- La parte izquierda de la barra, la bandeja plegable, los orbes de energía y de «no molestar»
+  y la paleta viven en `comun.jsonc` y `comun.css`; cada diseño hace
+  `"include": ["~/.config/waybar/comun.jsonc"]` y `@import "comun.css";` y define el centro y la
+  derecha. Un diseño puede redefinir `modules-left` (lo del archivo principal gana a lo incluido).
+- **El usuario usa `cinta`**, y es el diseño más trabajado: toda la barra son segmentos
+  solapados (izquierda: insignia → espacios → `sway/window`; derecha: brillo, Bluetooth, volumen,
+  red, batería), más `mpris`, `custom/silencio` y `custom/energia`. Los demás diseños conservan
+  la estructura anterior.
+- En `cinta` cada segmento monta sobre el anterior con `margin-left: -14px` y su borde izquierdo
+  redondeado. Eso funciona en módulos de etiqueta (`clock`, `battery`…) y en `sway/workspaces`,
+  pero **no en `sway/window`**: waybar lo mete en una caja con evento que recorta lo que se sale,
+  así que ahí la caja `#window` continúa el color del segmento anterior y la etiqueta
+  `#window label` lleva el fondo redondeado. El grupo `#cinta` tiene `padding-left: 14px` para
+  compensar el margen del primer segmento visible, sea cual sea (sin pantalla integrada no hay
+  `backlight`; sin adaptador, `bluetooth` se oculta).
+- `waybar/silencio.sh` alimenta `custom/silencio` (texto vacío = módulo oculto);
+  `scripts/notificaciones.sh` manda `SIGRTMIN+8` a waybar para que cambie al instante.
 - La primera línea de cada `<nombre>.jsonc` es `// desc: …`; `cambiar.sh` la muestra en el menú.
 - Para añadir un diseño basta crear el par de archivos; `cambiar.sh` lo detecta solo. Añádelo a
-  la tabla del README y regenera `vista-previa.png`.
+  la tabla del README y regenera `vista-previa.png` (una fila por diseño: 34 px de rótulo con
+  nombre y `// desc:` más 56 px de captura de la barra).
+- El módulo `bluetooth` necesita el bus de sistema de D-Bus: sin él waybar no arranca. Importa
+  solo al probar en un contenedor (`dbus-daemon --system --fork`).
 - Los iconos son glifos Nerd Font (zona de uso privado) escritos como UTF-8 literal; al editarlos
   conviene generarlos con `python3` y `chr(0x…)` en vez de teclearlos. Los grupos `group/x` se
   estilan en CSS como `#x`, y las instancias `modulo#y` como `#modulo.y`.
@@ -234,6 +250,11 @@ botones de energía) o `qml6 sddm/probar.qml`, un arnés que simula los objetos 
 - Fedora Sway no fija el demonio de notificaciones; se tematizan dunst y mako, y
   `scripts/notificaciones.sh` usa el que esté en marcha. Los avisos de volumen y brillo del
   sistema llevan `-h int:value:N`: salen con barra de progreso.
+- `rofi/teto.rasi` tiene dos zonas: el `estandarte` (caja con el degradado de la insignia y
+  `textbox-nombre` con 重音テト en vertical) y `contenido`. Los `textbox-*` propios se estiran
+  por defecto: el de ayuda lleva `expand: false`, o le quita media altura a la lista. Los menús
+  pequeños (`energia.sh`, `waybar/cambiar.sh`) ocultan lo que no usan con `-theme-str`
+  (`estandarte { enabled: false; }`…).
 - `rofi/energia.sh` es el menú de energía. Los iconos Nerd Font van como UTF-8 literal: escritos
   con `$'\U…'` dependen del locale con que arranque sway y pueden salir como texto.
 
@@ -260,6 +281,14 @@ sway -c prueba.conf`, donde `prueba.conf` define `$mod`, un `output HEADLESS-1 r
 siempre. `thunar <archivo>` abre la carpeta con ese archivo seleccionado, `xfconf-query -c thunar`
 cambia vista y estilo de ruta sin ratón, `pkill -USR1 swaylock` desbloquea, y rofi (si es la
 versión X11) corre en `Xvfb`. No confirmes «Apagar» ni «Reiniciar» al probar el menú de energía.
+
+Para la barra hace falta un waybar reciente (el de Ubuntu 24.04 no entiende la marca `L` del
+reloj ni los cajones): se compila desde el código (`meson`/`ninja`, con `gtk-layer-shell` ≥ 0.9
+como subproyecto). Los datos se simulan: `pulseaudio` con un `module-null-sink`, un servicio
+MPRIS de mentira en el bus de sesión, y la batería montando una carpeta falsa sobre
+`/sys/class/power_supply` con `bwrap --bind` (archivos `type`, `status`, `capacity`, `uevent`,
+`energy_now`, `energy_full`). Brillo y Bluetooth no se pueden simular así; para la captura se
+sustituyen por `custom/*` con el mismo formato y los selectores CSS renombrados.
 
 ## Entorno
 

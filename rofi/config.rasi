@@ -6,7 +6,7 @@ configuration {
     terminal: "ghostty";
     drun-display-format: "{name}";
     display-drun: "テト";
-    display-run: "run";
+    display-run: "実行";
     display-window: "窓";
     display-combi: "テト";
     window-format: "{c}  {t}";
