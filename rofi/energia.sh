@@ -14,7 +14,7 @@ salir='󰍃  Cerrar sesión'
 reiniciar='󰜉  Reiniciar'
 apagar='󰐥  Apagar'
 
-encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/')"
+encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/')" || true
 
 tema='window { width: 380px; }
       listview { lines: 5; }

@@ -53,6 +53,11 @@
     mouse_middle_click = close_all
     mouse_right_click = close_current
 
+# Los avisos de scripts/notificaciones.sh («No molestar») se ven aunque dunst esté en pausa
+[teto-no-molestar]
+    appname = "テト"
+    override_pause_level = 100
+
 [urgency_low]
     background = "#1d2021f2"
     foreground = "#a89984"

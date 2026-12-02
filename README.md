@@ -78,7 +78,7 @@ nuevas (4.21+) toma los colores del tema con el esquema «Sistema».
 | Super+N | Archivos (Thunar) |
 | Super+Shift+B | Firefox |
 | Super+Shift+Q | Cerrar ventana |
-| Super+Escape | Bloquear pantalla |
+| Super+Escape / tecla de candado (Fn) | Bloquear pantalla |
 | Super+Shift+Escape | Salvapantallas: bloquear y apagar la pantalla (vuelve al mover el ratón) |
 | Super+Shift+E | Menú de energía: bloquear, suspender, cerrar sesión, reiniciar, apagar |
 | Super+Shift+N | Volver a mostrar la última notificación |
