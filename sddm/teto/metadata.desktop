@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Teto
+Description=重音テト × Gruvbox: la barra y la tarjeta de rofi en el inicio de sesión
+Author=tuysh
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=teto
+Theme-API=2.0
+QtVersion=6
