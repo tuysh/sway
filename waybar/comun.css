@@ -1,0 +1,101 @@
+/* 重音テト × Gruvbox — waybar: paleta y parte izquierda, comunes a todos los diseños.
+ * Cada <diseño>.css empieza con @import "comun.css"; */
+@define-color bg      #1d2021;
+@define-color bg2     #32302f;
+@define-color bg3     #3c3836;
+@define-color line    #504945;
+@define-color fg      #ebdbb2;
+@define-color bright  #fbf1c7;
+@define-color dim     #a89984;
+@define-color crimson #e84a6f;
+@define-color rose    #f4708e;
+@define-color blush   #f2a6c8;
+@define-color wine    #a92f50;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @fg;
+}
+
+tooltip {
+    background: @bg;
+    border: 1px solid @wine;
+    border-radius: 10px;
+}
+tooltip label { color: @fg; padding: 2px 4px; }
+
+/* ── Insignia テト ─────────────────────────────── */
+#custom-teto {
+    background: linear-gradient(135deg, @crimson, @rose 60%, @blush);
+    color: @bg;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 0 14px;
+    border-radius: 14px;
+    transition: padding 200ms ease;
+}
+#custom-teto:hover { padding: 0 18px; }
+
+/* ── Espacios de trabajo ───────────────────────── */
+#workspaces {
+    background: alpha(@bg, 0.94);
+    border: 1px solid alpha(@wine, 0.55);
+    border-radius: 14px;
+    padding: 0 5px;
+}
+#workspaces button {
+    color: @dim;
+    font-size: 14px;
+    padding: 0 9px;
+    margin: 5px 2px;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    transition: all 200ms ease;
+}
+#workspaces button:hover {
+    background: alpha(@crimson, 0.18);
+    color: @bright;
+}
+#workspaces button.focused {
+    background: linear-gradient(135deg, @crimson, @rose);
+    color: @bg;
+    padding: 0 15px;
+}
+#workspaces button.urgent {
+    background: alpha(@wine, 0.8);
+    color: @bright;
+}
+
+#mode {
+    background: @blush;
+    color: @bg;
+    border-radius: 14px;
+    padding: 0 14px;
+}
+
+/* ── Bandeja plegable (cada diseño puede retocarla) ── */
+#bandeja {
+    background: alpha(@bg, 0.94);
+    border: 1px solid alpha(@wine, 0.55);
+    border-radius: 14px;
+    padding: 0 4px;
+}
+#custom-flecha { color: @crimson; font-size: 16px; padding: 0 7px; }
+#tray { padding: 0 8px 0 4px; }
+#tray > .needs-attention { background: alpha(@crimson, 0.3); border-radius: 6px; }
+
+@keyframes alerta {
+    from { opacity: 1; }
+    to   { opacity: 0.45; }
+}

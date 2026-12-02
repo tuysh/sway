@@ -1,0 +1,65 @@
+/* neón — cristal oscuro con contornos y texto luminosos.
+ * La barra mide 44 px (neon.jsonc); cada módulo deja 4 px arriba y abajo para el resplandor. */
+@import "comun.css";
+
+/* La parte izquierda conserva sus 36 px */
+#custom-teto, #workspaces, #mode { margin: 4px 0; }
+#custom-teto { box-shadow: 0 0 9px alpha(@crimson, 0.65); }
+
+#clock, #pulseaudio, #network, #battery, #bandeja {
+    background: alpha(@bg, 0.82);
+    border-radius: 14px;
+    margin: 4px 0;
+    padding: 0 15px;
+    font-weight: 700;
+}
+
+#clock {
+    color: @bright;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 0 20px;
+    border: 1px solid @crimson;
+    box-shadow: 0 0 9px alpha(@crimson, 0.7), inset 0 0 8px alpha(@crimson, 0.28);
+    text-shadow: 0 0 8px alpha(@crimson, 0.95);
+}
+
+#pulseaudio {
+    color: @rose;
+    border: 1px solid @rose;
+    box-shadow: 0 0 8px alpha(@rose, 0.6), inset 0 0 7px alpha(@rose, 0.22);
+    text-shadow: 0 0 7px alpha(@rose, 0.85);
+}
+#network {
+    color: @blush;
+    border: 1px solid @blush;
+    box-shadow: 0 0 8px alpha(@blush, 0.55), inset 0 0 7px alpha(@blush, 0.2);
+    text-shadow: 0 0 7px alpha(@blush, 0.8);
+}
+#battery {
+    color: @crimson;
+    border: 1px solid @crimson;
+    box-shadow: 0 0 8px alpha(@crimson, 0.65), inset 0 0 7px alpha(@crimson, 0.25);
+    text-shadow: 0 0 7px alpha(@crimson, 0.9);
+}
+#battery.charging, #battery.plugged {
+    color: @blush;
+    border-color: @blush;
+    box-shadow: 0 0 8px alpha(@blush, 0.55), inset 0 0 7px alpha(@blush, 0.2);
+    text-shadow: 0 0 7px alpha(@blush, 0.8);
+}
+#battery.critical:not(.charging) { animation: alerta 0.7s ease-in-out infinite alternate; }
+
+#pulseaudio.muted, #network.disconnected {
+    color: @dim;
+    border-color: @line;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#bandeja {
+    padding: 0 4px;
+    border: 1px solid alpha(@wine, 0.9);
+    box-shadow: 0 0 7px alpha(@wine, 0.6);
+}
+#custom-flecha { text-shadow: 0 0 7px alpha(@crimson, 0.9); }

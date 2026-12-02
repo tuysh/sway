@@ -1,0 +1,37 @@
+// 重音テト — waybar: parte común a todos los diseños (la incluye cada <diseño>.jsonc)
+// Los márgenes coinciden con los "gaps" de sway (config.d/40-apariencia.conf)
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 8,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 8,
+
+  "modules-left": ["custom/teto", "sway/workspaces", "sway/mode"],
+
+  // Insignia: clic abre el lanzador, clic derecho el menú de diseños de la barra
+  "custom/teto": {
+    "format": "テト",
+    "tooltip": false,
+    "on-click": "rofi -show drun",
+    "on-click-right": "~/.config/waybar/cambiar.sh"
+  },
+
+  "sway/workspaces": {
+    "format": "{icon}",
+    "format-icons": { "1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六", "7": "七", "8": "八", "9": "九", "10": "十", "default": "" }
+  },
+
+  "sway/mode": { "format": "{}" },
+
+  // Bandeja plegable: pasa el cursor sobre la flecha para verla
+  "group/bandeja": {
+    "orientation": "inherit",
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false },
+    "modules": ["custom/flecha", "tray"]
+  },
+  "custom/flecha": { "format": "󰅁", "tooltip": false },
+  "tray": { "icon-size": 16, "spacing": 10 }
+}

@@ -1,0 +1,53 @@
+/* cinta — segmentos solapados que van del vino al rosa.
+ * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado. */
+@import "comun.css";
+
+#cinta, #reloj { border-radius: 14px; }
+
+#pulseaudio, #network, #battery, #clock {
+    border-radius: 14px 0 0 14px;
+    padding: 0 28px 0 16px;
+    font-weight: 700;
+}
+
+/* Derecha: vino → carmesí → rosa */
+#pulseaudio {
+    background: @wine;
+    color: @bright;
+}
+#network {
+    background: @crimson;
+    color: @bg;
+    margin-left: -14px;
+}
+#battery {
+    background: linear-gradient(to right, @rose, @blush);
+    color: @bg;
+    margin-left: -14px;
+    padding-right: 16px;
+    border-radius: 14px;
+}
+#pulseaudio.muted { color: alpha(@bright, 0.55); }
+#battery.critical:not(.charging) {
+    background: @bright;
+    color: @crimson;
+    animation: alerta 0.9s ease-in-out infinite alternate;
+}
+
+/* Centro: fecha oscura + hora en degradado */
+#clock.fecha {
+    background: alpha(@bg, 0.94);
+    color: @fg;
+    font-weight: 600;
+    margin-left: 0;
+}
+#clock {
+    background: linear-gradient(to right, @crimson, @rose 70%, @blush);
+    color: @bg;
+    font-size: 14px;
+    font-weight: 900;
+    margin-left: -14px;
+    padding-right: 18px;
+    border-radius: 14px;
+}
+#clock.fecha { font-size: 13px; border-radius: 14px 0 0 14px; padding: 0 28px 0 16px; }

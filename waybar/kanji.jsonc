@@ -1,0 +1,56 @@
+// desc: sin iconos: etiquetas en kanji (音 波 電), como los espacios de trabajo
+{
+  "include": ["~/.config/waybar/comun.jsonc"],
+  "modules-center": ["group/reloj"],
+  "modules-right": ["group/estado", "group/bandeja"],
+
+  "group/reloj": { "orientation": "inherit", "modules": ["clock", "custom/fecha"] },
+  "clock": {
+    "locale": "es_MX.UTF-8",
+    "format": "{:%H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#f2a6c8'><b>{}</b></span>",
+        "weekdays": "<span color='#a89984'>{}</span>",
+        "today": "<span color='#e84a6f'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+  // 12月2日（水）
+  "custom/fecha": {
+    "exec": "~/.config/waybar/fecha-kanji.sh",
+    "interval": 60,
+    "tooltip": false
+  },
+
+  "group/estado": { "orientation": "inherit", "modules": ["pulseaudio", "network", "battery"] },
+
+  // 音 = sonido
+  "pulseaudio": {
+    "format": "<span color='#e84a6f' font_family='Noto Sans CJK JP' weight='bold'>音</span> {volume}",
+    "format-muted": "<span color='#a89984' font_family='Noto Sans CJK JP' weight='bold'>音</span> <span color='#a89984'>—</span>",
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "scroll-step": 5
+  },
+  // 波 = onda (wifi) · 線 = cable
+  "network": {
+    "format-wifi": "<span color='#e84a6f' font_family='Noto Sans CJK JP' weight='bold'>波</span> {signalStrength}",
+    "format-ethernet": "<span color='#e84a6f' font_family='Noto Sans CJK JP' weight='bold'>線</span> <span color='#f2a6c8'>●</span>",
+    "format-disconnected": "<span color='#a89984' font_family='Noto Sans CJK JP' weight='bold'>波</span> <span color='#a89984'>×</span>",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%",
+    "tooltip-format-ethernet": "{ifname} · {ipaddr}",
+    "tooltip-format-disconnected": "Sin conexión",
+    "on-click": "nm-connection-editor"
+  },
+  // 電 = electricidad (batería) · 充 = cargando
+  "battery": {
+    "states": { "warning": 25, "critical": 12 },
+    "format": "<span color='#e84a6f' font_family='Noto Sans CJK JP' weight='bold'>電</span> {capacity}",
+    "format-charging": "<span color='#f2a6c8' font_family='Noto Sans CJK JP' weight='bold'>充</span> {capacity}",
+    "format-plugged": "<span color='#f2a6c8' font_family='Noto Sans CJK JP' weight='bold'>充</span> {capacity}",
+    "tooltip-format": "{timeTo}"
+  }
+}

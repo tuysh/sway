@@ -1,0 +1,22 @@
+/* islas — el diseño original */
+@import "comun.css";
+
+#clock, #estado {
+    background: alpha(@bg, 0.94);
+    border: 1px solid alpha(@wine, 0.55);
+    border-radius: 14px;
+}
+#clock { color: @bright; font-size: 14px; font-weight: 800; padding: 0 18px; }
+
+#estado { padding: 0 8px; }
+#pulseaudio, #network, #battery { padding: 0 9px; }
+#pulseaudio           { color: @rose; }
+#pulseaudio.muted     { color: @dim; }
+#network              { color: @blush; }
+#network.disconnected { color: @dim; }
+#battery              { color: @fg; }
+#battery.charging, #battery.plugged { color: @blush; }
+#battery.warning:not(.charging)     { color: @rose; }
+#battery.critical:not(.charging) {
+    color: @bg; background: @crimson; border-radius: 9px; margin: 5px 0;
+}

@@ -1,0 +1,40 @@
+/* kanji — tipográfico: etiquetas en kanji carmesí, cifras claras, sin iconos */
+@import "comun.css";
+
+#reloj, #estado {
+    background: alpha(@bg, 0.94);
+    border: 1px solid alpha(@wine, 0.55);
+    border-radius: 14px;
+}
+
+/* Hora + fecha japonesa separadas por una línea fina */
+#clock {
+    color: @bright;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 0 14px 0 18px;
+}
+#custom-fecha {
+    color: @dim;
+    font-family: "Noto Sans CJK JP", sans-serif;
+    font-weight: 500;
+    padding: 0 18px 0 14px;
+    margin: 6px 0;
+    border-left: 1px solid @line;
+}
+
+/* 音 50 │ 波 78 │ 電 33 */
+#estado { padding: 0 6px; }
+#pulseaudio, #network, #battery {
+    color: @bright;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 13px;
+    margin: 6px 0;
+}
+#network, #battery { border-left: 1px solid @line; }
+#battery.warning:not(.charging)  { color: @rose; }
+#battery.critical:not(.charging) {
+    color: @crimson;
+    animation: alerta 0.9s ease-in-out infinite alternate;
+}

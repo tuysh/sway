@@ -1,0 +1,89 @@
+// desc: círculos que se despliegan al pasar el cursor, con deslizadores
+{
+  "include": ["~/.config/waybar/comun.jsonc"],
+  "spacing": 6,
+  "modules-center": ["group/reloj"],
+  "modules-right": ["group/brillo", "group/vol", "group/red", "group/bat", "group/bandeja"],
+
+  "group/reloj": { "orientation": "inherit", "modules": ["clock", "clock#fecha"] },
+  "clock": {
+    "locale": "es_MX.UTF-8",
+    "format": "{:%H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#f2a6c8'><b>{}</b></span>",
+        "weekdays": "<span color='#a89984'>{}</span>",
+        "today": "<span color='#e84a6f'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+  "clock#fecha": {
+    "locale": "es_MX.UTF-8",
+    "format": "{:L%a %d %b}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#f2a6c8'><b>{}</b></span>",
+        "weekdays": "<span color='#a89984'>{}</span>",
+        "today": "<span color='#e84a6f'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "group/brillo": { "orientation": "inherit", "drawer": { "transition-duration": 280, "transition-left-to-right": false }, "modules": ["backlight", "backlight/slider"] },
+  "backlight": {
+    "format": "{icon}",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "tooltip-format": "Brillo {percent}%"
+  },
+  "backlight/slider": { "min": 5, "max": 100, "orientation": "horizontal" },
+
+  "group/vol": { "orientation": "inherit", "drawer": { "transition-duration": 280, "transition-left-to-right": false }, "modules": ["pulseaudio", "pulseaudio/slider"] },
+  "pulseaudio": {
+    "format": "{icon}",
+    "format-muted": "󰝟",
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+    "tooltip-format": "Volumen {volume}%",
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "scroll-step": 5
+  },
+  "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
+
+  "group/red": { "orientation": "inherit", "drawer": { "transition-duration": 280, "transition-left-to-right": false }, "modules": ["network", "network#texto"] },
+  "network": {
+    "format-wifi": "󰖩",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%",
+    "tooltip-format-ethernet": "{ifname} · {ipaddr}",
+    "tooltip-format-disconnected": "Sin conexión",
+    "on-click": "nm-connection-editor"
+  },
+  "network#texto": {
+    "format-wifi": "{essid}",
+    "format-ethernet": "{ipaddr}",
+    "format-disconnected": "sin red",
+    "max-length": 18,
+    "tooltip": false,
+    "on-click": "nm-connection-editor"
+  },
+
+  "group/bat": { "orientation": "inherit", "drawer": { "transition-duration": 280, "transition-left-to-right": false }, "modules": ["battery", "battery#texto"] },
+  "battery": {
+    "states": { "warning": 25, "critical": 12 },
+    "format": "{icon}",
+    "format-charging": "󰂄",
+    "format-plugged": "󰚥",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "tooltip-format": "{capacity}% · {timeTo}"
+  },
+  "battery#texto": {
+    "states": { "warning": 25, "critical": 12 },
+    "format": "{capacity}%",
+    "tooltip": false
+  }
+}

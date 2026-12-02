@@ -1,0 +1,61 @@
+/* cápsulas — cada dato en su píldora, con el icono en un disco degradado */
+@import "comun.css";
+
+#reloj, #vol, #red, #bat {
+    background: alpha(@bg, 0.94);
+    border: 1px solid alpha(@wine, 0.55);
+    border-radius: 18px;
+}
+#bandeja { border-radius: 18px; }
+
+/* Discos de icono */
+#pulseaudio.disco, #network.disco, #battery.disco {
+    background: linear-gradient(135deg, @crimson, @rose);
+    color: @bg;
+    font-size: 16px;
+    min-width: 26px;
+    margin: 4px;
+    border-radius: 13px;
+}
+#network.disco { background: linear-gradient(135deg, @rose, @blush); }
+#battery.disco { background: linear-gradient(135deg, @wine, @crimson); color: @bright; }
+
+/* Texto junto al disco */
+#pulseaudio, #network, #battery {
+    color: @bright;
+    padding: 0 13px 0 5px;
+}
+#pulseaudio.disco, #network.disco, #battery.disco { padding: 0; }
+
+/* Estados */
+#pulseaudio.disco.muted, #network.disco.disconnected {
+    background: @bg3;
+    color: @dim;
+}
+#pulseaudio.muted, #network.disconnected { color: @dim; }
+#battery.disco.charging, #battery.disco.plugged {
+    background: linear-gradient(135deg, @rose, @blush);
+    color: @bg;
+}
+#battery.disco.critical:not(.charging) {
+    background: @crimson;
+    color: @bg;
+    animation: alerta 0.9s ease-in-out infinite alternate;
+}
+
+/* Reloj: fecha en una ficha vino + hora */
+#clock.fecha {
+    background: @wine;
+    color: @bright;
+    font-weight: 600;
+    padding: 0 12px;
+    margin: 4px;
+    border-radius: 13px;
+}
+#clock {
+    color: @bright;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 0 16px 0 8px;
+}
+#clock.fecha { font-size: 13px; }
