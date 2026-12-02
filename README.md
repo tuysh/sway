@@ -42,7 +42,9 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `sddm/teto/` y `scripts/login.sh` — pantalla de inicio de sesión: la misma barra arriba y una
   tarjeta como la de rofi para usuario y contraseña. Se deshace con
   `sudo rm /etc/sddm.conf.d/10-teto.conf`.
-- `fondos/` — fondo de escritorio y de bloqueo (`python3 fondos/generar.py` para rehacerlos).
+- `fondos/` — tres fondos, tres tiempos de la misma canción: la partitura en blanco (inicio de
+  sesión), la canción sonando (escritorio) y un vinilo en pausa (bloqueo). Se rehacen con
+  `python3 fondos/generar.py`.
 - `swaylock/`, `swaynag/` — pantalla de bloqueo y barras de aviso de sway.
 - `dunst/`, `mako/` — notificaciones (Fedora Sway usa dunst; mako por si lo prefieres).
 - `thunar/` — «Abrir terminal aquí» de Thunar con Ghostty.
@@ -54,7 +56,12 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 
 ![Lanzador](capturas/lanzador.png)
 
+Los tres fondos cuentan la misma canción en tres tiempos: en el inicio de sesión, la partitura
+en blanco; en el escritorio, la canción sonando; en el bloqueo, un vinilo en pausa.
+
 ![Inicio de sesión](capturas/login.png)
+
+![Bloqueo](capturas/bloqueo.png)
 
 ## Un mismo estilo en todo
 

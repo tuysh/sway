@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Genera los fondos 重音テト × Gruvbox (escritorio y pantalla de bloqueo).
+"""Genera los fondos 重音テト × Gruvbox: inicio de sesión, escritorio y bloqueo.
 
 Solo hace falta para cambiar el diseño: los PNG ya están en el repo.
 Necesita Pillow y las fuentes Noto Sans/Serif CJK JP (se buscan con fc-match):
     python3 fondos/generar.py [ancho alto]
-El aura repite la de los shaders de Ghostty (GhosttyTheme/shaders/teto.glsl):
+Para la clave de sol del fondo de inicio hace falta además alguna fuente que la tenga
+(FreeSerif, Noto Music…); sin ella se dibuja una nota.
+El aura del escritorio repite la de los shaders de Ghostty (GhosttyTheme/shaders/teto.glsl):
 carmesí en la esquina inferior derecha y rubor en la superior izquierda.
 """
 import math
@@ -117,22 +119,137 @@ def letras(img):
 
 
 def grano(img, cantidad=3):
-    """Ruido muy suave para que los degradados no formen bandas."""
-    ruido = Image.effect_noise((W, H), 64).point(lambda v: 128 + (v - 128) * cantidad // 64)
+    """Ruido muy suave para que los degradados no formen bandas.
+
+    Con semilla fija: regenerar sin cambiar el diseño da exactamente los mismos archivos.
+    """
+    ruido = Image.frombytes("L", (W, H), random.Random(401).randbytes(W * H))
+    ruido = ruido.point(lambda v: 128 + (v - 128) * cantidad // 128)
     ruido = Image.merge("RGB", (ruido, ruido, ruido))
     rgb = img.convert("RGB")
     return ImageChops.add(ImageChops.subtract(rgb, Image.new("RGB", (W, H), (2, 2, 2))),
                           ImageChops.subtract(ruido, Image.new("RGB", (W, H), (126, 126, 126))))
 
 
+def fuente_con(caracter, tam):
+    """Una fuente instalada que tenga ese carácter (la clave de sol no está en Noto CJK), o None."""
+    sal = subprocess.run(["fc-list", f":charset={ord(caracter):x}", "file"],
+                         capture_output=True, text=True).stdout.split("\n")
+    archivos = sorted(l.rstrip(": ") for l in sal if l.strip())
+    # mejor una fuente de texto o de música que una de mapa de bits como Unifont
+    archivos.sort(key=lambda a: ("unifont" in a.lower(), "serif" not in a.lower() and "music" not in a.lower()))
+    return ImageFont.truetype(archivos[0], int(tam * K)) if archivos else None
+
+
+def firma(img, alinear="izquierda"):
+    """«KASANE TETO × GRUVBOX» y «♪ 0401 · テト» en una esquina inferior."""
+    capa = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(capa)
+    peq = fuente("Noto Sans CJK JP:bold", 22)
+    x, ancla = (64 * K, "ls") if alinear == "izquierda" else (W - 64 * K, "rs")
+    d.text((x, H - 92 * K), "KASANE TETO  ×  GRUVBOX", font=peq, fill=ATENUADO + (150,), anchor=ancla)
+    d.text((x, H - 58 * K), "♪ 0401 · テト", font=peq.font_variant(size=int(20 * K)),
+           fill=CARMESI + (190,), anchor=ancla)
+    return Image.alpha_composite(img, capa)
+
+
+def login():
+    """Inicio de sesión: la partitura en blanco, antes de que empiece la canción.
+
+    Dos pentagramas rectos, arriba y abajo de la tarjeta central, con clave de sol, el compás
+    «04/01» y compases vacíos con su silencio. El aura va al revés que en el escritorio
+    (carmesí abajo a la izquierda) para que se note el cambio al entrar.
+    """
+    img = Image.new("RGB", (W, H), FONDO).convert("RGBA")
+    img = Image.alpha_composite(img, aura(W * 0.5, H * 0.5, H * 1.3, FONDO_VISTA, 0.9))
+    img = Image.alpha_composite(img, aura(0, H, H * 1.05, CARMESI, 0.40))
+    img = Image.alpha_composite(img, aura(W, 0, H * 0.8, RUBOR, 0.13))
+
+    capa = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(capa)
+    sep = 16 * K
+    clave = fuente_con("\U0001D11E", 150)
+    cifras = fuente("Noto Serif CJK JP:bold", 36)
+    for centro in (H * 0.25, H * 0.75):
+        arriba = centro - 2 * sep
+        # las cinco líneas, de carmesí a rubor y desvanecidas en los extremos
+        for i in range(5):
+            y = arriba + i * sep
+            for x in range(0, W, 6):
+                t = x / W
+                col = tuple(int(CARMESI[c] + (RUBOR[c] - CARMESI[c]) * t) for c in range(3))
+                alfa = int(120 * (0.30 + 0.70 * math.sin(math.pi * t)))
+                d.line([(x, y), (x + 6, y)], fill=col + (alfa,), width=max(1, int(2 * K)))
+        # clave de sol (o una nota, si no hay ninguna fuente con ese símbolo)
+        if clave:
+            d.text((150 * K, centro + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
+        else:
+            d.text((150 * K, centro + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 110),
+                   fill=CARMESI + (215,), anchor="ms")
+        # compás 04/01: el 1 de abril
+        d.text((262 * K, centro - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
+        d.text((262 * K, centro + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
+        # barras de compás y un silencio de redonda en cada compás vacío
+        barras = [int(W * f) for f in (0.34, 0.56, 0.78)]
+        for x in barras:
+            d.line([(x, arriba), (x, arriba + 4 * sep)], fill=RUBOR + (70,), width=max(1, int(2 * K)))
+        centros = [(a + b) / 2 for a, b in zip([330 * K] + barras, barras + [W - 40 * K])]
+        for x in centros:
+            d.rectangle([x - 15 * K, arriba + sep, x + 15 * K, arriba + sep * 1.5], fill=ATENUADO + (130,))
+    brillo = capa.filter(ImageFilter.GaussianBlur(6 * K))
+    img = Image.alpha_composite(Image.alpha_composite(img, brillo), capa)
+    return firma(img, "derecha")
+
+
+def bloqueo():
+    """Pantalla de bloqueo: la pausa. Un vinilo detenido cuyo centro es el anillo de swaylock."""
+    img = Image.new("RGB", (W, H), FONDO).convert("RGBA")
+    img = Image.alpha_composite(img, aura(W * 0.5, H * 0.5, H * 0.62, CARMESI, 0.34))
+    img = Image.alpha_composite(img, aura(W * 0.5, H * 0.5, H * 1.4, FONDO_VISTA, 0.6))
+
+    # surcos: se dibujan al doble de tamaño y se reducen, para que los círculos salgan suaves
+    cx, cy = W, H
+    capa = Image.new("RGBA", (W * 2, H * 2))
+    d = ImageDraw.Draw(capa)
+    rng = random.Random(401)
+    r = 150 * K
+    while r < 452 * K:
+        mezcla = rng.random()
+        col = tuple(int(VINO[c] + (CARMESI[c] - VINO[c]) * mezcla) for c in range(3))
+        alfa = rng.choice((26, 34, 34, 44, 44, 60, 92))
+        d.ellipse([cx - 2 * r, cy - 2 * r, cx + 2 * r, cy + 2 * r], outline=col + (alfa,), width=2)
+        r += rng.choice((5, 6, 6, 7, 9, 14)) * K
+    # borde del disco y de la etiqueta (dentro de ella va el anillo de swaylock, radio 96)
+    for radio, color, alfa, ancho in ((455 * K, CARMESI, 150, 4), (142 * K, ROSA, 130, 3)):
+        d.ellipse([cx - 2 * radio, cy - 2 * radio, cx + 2 * radio, cy + 2 * radio],
+                  outline=color + (alfa,), width=ancho)
+    capa = capa.resize((W, H), Image.LANCZOS)
+
+    # dos reflejos opuestos, como la luz sobre un disco
+    reflejo = Image.new("RGBA", (W, H))
+    dr = ImageDraw.Draw(reflejo)
+    caja = [W / 2 - 455 * K, H / 2 - 455 * K, W / 2 + 455 * K, H / 2 + 455 * K]
+    for angulo in (-52, 128):
+        dr.pieslice(caja, angulo - 13, angulo + 13, fill=RUBOR + (34,))
+    hueco = Image.new("L", (W, H), 255)
+    ImageDraw.Draw(hueco).ellipse([W / 2 - 142 * K, H / 2 - 142 * K, W / 2 + 142 * K, H / 2 + 142 * K], fill=0)
+    reflejo.putalpha(ImageChops.multiply(reflejo.getchannel("A"), hueco))
+    reflejo = reflejo.filter(ImageFilter.GaussianBlur(22 * K))
+
+    img = Image.alpha_composite(Image.alpha_composite(img, reflejo), capa)
+    texto = Image.new("RGBA", (W, H))
+    peq = fuente("Noto Sans CJK JP:bold", 22)
+    ImageDraw.Draw(texto).text((W / 2, H - 58 * K), "♪  en pausa  ·  テト", font=peq,
+                               fill=ATENUADO + (170,), anchor="ms")
+    return Image.alpha_composite(img, texto)
+
+
 def main():
-    img = letras(pentagrama(base()))
-    escritorio = grano(img)
-    escritorio.save(AQUI / "teto.png", optimize=True)
-    # Bloqueo: el mismo fondo, desenfocado y más oscuro, para que destaque el anillo de swaylock
-    bloqueo = img.convert("RGB").filter(ImageFilter.GaussianBlur(18 * K))
-    bloqueo = Image.blend(bloqueo, Image.new("RGB", (W, H), FONDO), 0.35)
-    grano(bloqueo.convert("RGBA")).save(AQUI / "teto-bloqueo.png", optimize=True)
+    # Tres tiempos de la misma canción: la partitura en blanco (inicio de sesión),
+    # la canción sonando (escritorio) y la pausa (bloqueo)
+    grano(login()).save(AQUI / "teto-login.png", optimize=True)
+    grano(letras(pentagrama(base()))).save(AQUI / "teto.png", optimize=True)
+    grano(bloqueo()).save(AQUI / "teto-bloqueo.png", optimize=True)
     print(f"fondos {W}×{H} en {AQUI}")
 
 

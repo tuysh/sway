@@ -23,7 +23,7 @@ fi
 # Se monta en una carpeta temporal y se copia de una vez con sudo
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 cp -r "$REPO/sddm/teto" "$TMP/teto"
-cp "$REPO/fondos/teto.png" "$TMP/teto/fondo.png"
+cp "$REPO/fondos/teto-login.png" "$TMP/teto/fondo.png"
 mkdir -p "$TMP/teto/fuentes"
 cp "$FUENTE" "$TMP/teto/fuentes/"
 

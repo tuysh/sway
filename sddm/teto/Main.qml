@@ -52,14 +52,14 @@ Rectangle {
         function onInformationMessage(message) { raiz.fallo = true; raiz.aviso = message }
     }
 
-    // ── Fondo: el del escritorio, con un velo para que destaque la tarjeta ──
+    // ── Fondo: la partitura en blanco (fondos/teto-login.png), con un velo suave ──
     Image {
         anchors.fill: parent
         source: Qt.resolvedUrl(config.background)
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
     }
-    Rectangle { anchors.fill: parent; color: raiz.bg; opacity: 0.25 }
+    Rectangle { anchors.fill: parent; color: raiz.bg; opacity: 0.12 }
 
     // Degradado de la insignia テト (carmesí → rosa → rubor)
     component Degradado: Gradient {

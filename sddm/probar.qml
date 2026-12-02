@@ -21,7 +21,7 @@ Window {
     }
     QtObject { id: userModel; property string lastUser: "tuysh" }
     QtObject { id: keyboard; property bool capsLock: false }
-    QtObject { id: config; property string background: "../../fondos/teto.png" }
+    QtObject { id: config; property string background: "../../fondos/teto-login.png" }
     ListModel {
         id: sessionModel
         property int lastIndex: 0

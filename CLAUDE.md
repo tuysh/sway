@@ -107,8 +107,12 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
   `icons/Teto` en `install.sh`, ruta en `iconos/generar.py`) y se repite en
   `iconos/Teto/index.theme`, `scripts/modo-oscuro.sh`, `rofi/config.rasi` y `dunst/dunstrc`.
   mako no puede usarlo: solo busca en carpetas con el tamaño en el nombre (`48x48/…`).
-- **Fondos:** `~/.local/share/backgrounds/teto.png` (`40-apariencia.conf`) y `teto-bloqueo.png`
-  (`swaylock/config`).
+- **Fondos:** tres, uno por momento: `teto-login.png` (partitura en blanco; lo copia
+  `scripts/login.sh` al tema de SDDM), `teto.png` (la canción sonando;
+  `~/.local/share/backgrounds/teto.png` en `40-apariencia.conf`) y `teto-bloqueo.png` (vinilo en
+  pausa; `swaylock/config`). El vinilo va centrado porque el anillo de swaylock (radio 96) cae en
+  su etiqueta (radio 142): si cambia `indicator-radius`, revisa `bloqueo()` en
+  `fondos/generar.py`. Los pentagramas del login quedan arriba y abajo de la tarjeta central.
 - **Radios:** ventanas 12 px (`corner_radius`), rofi 16 px, notificaciones 14 px. Los
   `layer_effects` de `50-swayfx.conf` repiten el radio de cada capa para que el desenfoque y la
   sombra no asomen por las esquinas.
@@ -242,7 +246,7 @@ cualquier SVG que no escriba él.
 Fedora Sway arranca con SDDM, cuyo greeter (Qt 6) corre sobre un sway propio
 (`/etc/sway/sddm-greeter.config`). El tema es `sddm/teto/Main.qml`, QML con solo `QtQuick` básico
 (sin Controls ni efectos, para que sirva igual en Qt 5.15 y Qt 6). `scripts/login.sh` lo copia a
-`/usr/local/share/sddm/themes/teto` (`/usr` es de solo lectura) junto con `fondos/teto.png` y la
+`/usr/local/share/sddm/themes/teto` (`/usr` es de solo lectura) junto con `fondos/teto-login.png` y la
 fuente —el usuario `sddm` no ve `~/.local/share/fonts`, por eso el QML la carga con `FontLoader`—
 y escribe `/etc/sddm.conf.d/10-teto.conf` con `ThemeDir` y `Current`. Tras editar el QML hay que
 volver a ejecutar `scripts/login.sh`: aquí se copia, no se enlaza.

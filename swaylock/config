@@ -1,4 +1,5 @@
 # 重音テト × Gruvbox — pantalla de bloqueo (swaylock)
+# El fondo es un vinilo detenido (fondos/teto-bloqueo.png): el anillo queda en su centro.
 # La usan Super+Escape, el menú de energía (rofi/energia.sh) y el bloqueo por
 # inactividad de Fedora (swayidle), así que todas se ven igual.
 # Formato: una opción de «swaylock --help» por línea, sin los guiones.
