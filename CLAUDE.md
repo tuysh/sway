@@ -51,7 +51,7 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `iconos/Teto/` (carpeta entera) | `~/.local/share/icons/Teto` |
 | `fondos/*.png` | `~/.local/share/backgrounds/` |
 | `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
-| `scripts/bloquear.sh`, `scripts/notificaciones.sh` | `~/.config/sway/` (los llaman los atajos) |
+| `scripts/bloquear.sh`, `scripts/notificaciones.sh`, `scripts/emergentes.py` | `~/.config/sway/` (los llaman los atajos y `45-flotantes.conf`) |
 | `thunar/ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
 | `sddm/teto/` (copia, con `scripts/login.sh`) | `/usr/local/share/sddm/themes/teto` |
 
@@ -213,6 +213,33 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   waybar avisa con «Requested height … less than the minimum height».
 - Los estados que solo aparecen al pasar el cursor (cajones de `orbes`) se pueden capturar moviendo
   el puntero con `swaymsg seat - cursor set X Y` antes de `grim`.
+
+### Ventanas emergentes del navegador
+
+Una emergente abierta por una página (`window.open`: el «Iniciar sesión con Google») llega a
+sway como una ventana más de Firefox: mismo `app_id` (`org.mozilla.firefox` en Fedora, `firefox`
+en el binario de Mozilla), título con el mismo formato (`<página> — Mozilla Firefox`), sin
+padre ni tipo de diálogo. Ninguna regla `for_window` la distingue, y una regla por título
+haría flotar también la ventana principal al visitar esa página (sway reevalúa las reglas
+cuando cambia el título). Lo único distinto es el tamaño con el que nace, que sway guarda como
+`geometry` en el árbol aunque la ventana esté en mosaico.
+
+`scripts/emergentes.py` (lanzado con `exec_always` desde `45-flotantes.conf`) escucha los
+eventos `window` por el socket de sway, sin dependencias, y hace flotante la ventana nueva de un
+navegador si nace con menos del 60 % del ancho **y** del 90 % del alto del espacio. Una
+ventana normal nace con el tamaño de la última usada, que en mosaico ocupa todo el alto o todo
+el ancho; el caso que falla es un navegador cuya última ventana fue un cuarto de pantalla
+(nacerá flotante; `Super+Shift+Espacio` la devuelve). Detalles que ya costaron:
+
+- Hacer flotar la ventana en el mismo instante en que nace la deja con el tamaño de mosaico
+  (todavía está contestando a esa orden de tamaño): por eso `flotar()` comprueba poco después
+  y, si hace falta, pone el tamaño natural con `resize set`.
+- `exec_always` lo relanza en cada recarga; un cerrojo (`flock` en `$XDG_RUNTIME_DIR`) deja una
+  sola copia, y el proceso termina solo cuando sway cierra el socket. Tras editar el script
+  hay que matarlo (`pkill -f emergentes.py`) antes de recargar.
+- `~/.config/sway/emergentes.py --ver` no toca nada y escribe qué decidiría con cada ventana
+  nueva de navegador (tamaño con el que nace y veredicto): sirve para ajustar los umbrales.
+- Para probarlo sin navegador: `foot --app-id=firefox --window-size-pixels=500x600`.
 
 ### Zsh
 

@@ -37,8 +37,9 @@ if [ -d "$CFG/waybar" ] && [ ! -L "$CFG/waybar" ]; then
 fi
 enlazar "$REPO/waybar" "$CFG/waybar"
 
-# Guiones que usan los atajos: bloqueo (Super+Escape) y notificaciones (Super+Shift+N)
-for f in bloquear.sh notificaciones.sh; do
+# Guiones que usa la config: bloqueo (Super+Escape), notificaciones (Super+Shift+N) y el
+# vigilante de ventanas emergentes del navegador (45-flotantes.conf)
+for f in bloquear.sh notificaciones.sh emergentes.py; do
     enlazar "$REPO/scripts/$f" "$CFG/sway/$f"
 done
 

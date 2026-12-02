@@ -51,6 +51,8 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `thunar/` — «Abrir terminal aquí» de Thunar con Ghostty.
 - `scripts/bloquear.sh`, `scripts/notificaciones.sh` — lo que ejecutan los atajos de bloqueo
   y de notificaciones.
+- `scripts/emergentes.py` — hace flotantes las ventanas emergentes del navegador (el «Iniciar
+  sesión con Google»): Firefox las abre como ventanas normales y sway las metería en el mosaico.
 - `scripts/modo-oscuro.sh` — modo oscuro, tema de iconos y fuente monoespaciada (gsettings).
 - `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `scripts/fuentes.sh` — instala JetBrainsMono Nerd Font en `~/.local/share/fonts`.
