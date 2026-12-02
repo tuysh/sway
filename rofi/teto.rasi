@@ -1,0 +1,135 @@
+/* 重音テト × Gruvbox — tema de rofi
+ * misma paleta que waybar y Ghostty */
+* {
+    bg:      #1d2021f2;
+    bg-alt:  #32302f;
+    fg:      #ebdbb2;
+    bright:  #fbf1c7;
+    dim:     #a89984;
+    crimson: #e84a6f;
+    rose:    #f4708e;
+    blush:   #f2a6c8;
+    wine:    #a92f50;
+
+    font: "JetBrainsMono Nerd Font Medium 12";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location: center;
+    width: 620px;
+    background-color: @bg;
+    border: 2px;
+    border-color: @crimson;
+    border-radius: 16px;
+}
+
+mainbox {
+    padding: 14px;
+    spacing: 12px;
+    children: [ inputbar, listview, mode-switcher ];
+}
+
+/* ── Barra de búsqueda ─────────────────────────── */
+inputbar {
+    spacing: 12px;
+    padding: 6px;
+    background-color: @bg-alt;
+    border-radius: 12px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    padding: 6px 14px;
+    border-radius: 9px;
+    background-image: linear-gradient(to right, #e84a6f, #f4708e, #f2a6c8);
+    text-color: #1d2021;
+    font: "JetBrainsMono Nerd Font ExtraBold 12";
+    vertical-align: 0.5;
+}
+
+entry {
+    vertical-align: 0.5;
+    text-color: @bright;
+    cursor: text;
+    placeholder: "Buscar…  ♪";
+    placeholder-color: @dim;
+}
+
+/* ── Resultados ────────────────────────────────── */
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: true;
+    spacing: 4px;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 12px;
+    spacing: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-image: linear-gradient(to right, #e84a6f55, #e84a6f22);
+    text-color: @bright;
+    border: 0 0 0 3px;
+    border-color: @crimson;
+}
+
+element normal.urgent, element alternate.urgent { text-color: @rose; }
+element normal.active, element alternate.active { text-color: @blush; }
+element selected.urgent, element selected.active {
+    background-color: #e84a6f44;
+    text-color: @bright;
+}
+
+element-icon {
+    size: 24px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    highlight: bold #f4708e;
+    cursor: inherit;
+}
+
+/* ── Selector de modo ──────────────────────────── */
+mode-switcher {
+    spacing: 8px;
+}
+
+button {
+    padding: 5px 0;
+    border-radius: 9px;
+    background-color: @bg-alt;
+    text-color: @dim;
+    cursor: pointer;
+}
+
+button selected {
+    background-color: @wine;
+    text-color: @bright;
+}
+
+message {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: @bg-alt;
+}
+textbox { text-color: @fg; }
+error-message { padding: 14px; }

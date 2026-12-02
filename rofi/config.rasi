@@ -1,0 +1,17 @@
+/* 重音テト — configuración de rofi */
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    terminal: "ghostty";
+    drun-display-format: "{name}";
+    display-drun: "テト";
+    display-run: "run";
+    display-window: "窓";
+    display-combi: "テト";
+    window-format: "{c}  {t}";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+@theme "teto"
