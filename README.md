@@ -1,7 +1,11 @@
 # Configuración de Sway (Fedora Sway Atomic)
 
-Fragmentos para `~/.config/sway/config.d/`. La config del sistema (`/etc/sway/config`)
-ya incluye esa carpeta, así que no hace falta copiar el config completo.
+Escritorio «重音テト × Gruvbox»: fragmentos para `~/.config/sway/config.d/` y, a juego, la barra,
+el lanzador, el gestor de archivos, las notificaciones, la pantalla de bloqueo y el fondo.
+La config del sistema (`/etc/sway/config`) ya incluye esa carpeta, así que no hace falta copiar
+el config completo.
+
+![Escritorio: Thunar, notificaciones y fondo](capturas/escritorio.png)
 
 ## Instalar
 
@@ -15,21 +19,46 @@ Dos pasos piden contraseña y reinicio, así que se ejecutan aparte, en una term
 `scripts/zsh.sh` se ejecuta dos veces: la primera instala el paquete (hay que reiniciar) y la
 segunda cambia el shell por defecto (hay que cerrar sesión).
 
+`install.sh` solo crea enlaces: si en el destino ya había un archivo tuyo, lo guarda al lado
+como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema al reiniciarlas.
+
 ## Contenido
 
 - `config.d/10-teclado.conf` — teclado español latinoamericano (`latam`).
 - `config.d/20-touchpad.conf` — tap para clic, scroll natural, gestos de 3 dedos.
 - `config.d/30-atajos.conf` — atajos extra.
-- `config.d/40-apariencia.conf` — márgenes entre ventanas, bordes y colores.
+- `config.d/40-apariencia.conf` — fondo, márgenes entre ventanas, bordes y colores.
 - `config.d/45-flotantes.conf` — ventanas flotantes: atajos, reglas y terminal desplegable.
 - `config.d/50-swayfx.conf` — esquinas redondeadas, sombras y desenfoque (solo con SwayFX).
 - `scripts/swayfx.sh` — reemplaza sway por SwayFX con `rpm-ostree` (requiere reiniciar).
-- `gtk/` — colores Teto sobre Adwaita oscuro para Thunar y otras aplicaciones GTK.
-- `rofi/` — tema del lanzador a juego.
-- `scripts/modo-oscuro.sh` — modo oscuro para aplicaciones GTK y navegadores.
-- `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `waybar/` — barra con varios diseños intercambiables (ver «Diseños de la barra»).
+- `rofi/` — tema del lanzador y menú de energía (`energia.sh`).
+- `gtk/` — tema Teto sobre Adwaita oscuro para Thunar y el resto de aplicaciones GTK3/GTK4.
+- `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo y discos en carmesí→rosa; el
+  resto se hereda de Adwaita. Se regenera con `python3 iconos/generar.py`.
+- `fondos/` — fondo de escritorio y de bloqueo (`python3 fondos/generar.py` para rehacerlos).
+- `swaylock/`, `swaynag/` — pantalla de bloqueo y barras de aviso de sway.
+- `dunst/`, `mako/` — notificaciones (Fedora Sway usa dunst; mako por si lo prefieres).
+- `thunar/` — «Abrir terminal aquí» de Thunar con Ghostty.
+- `scripts/bloquear.sh`, `scripts/notificaciones.sh` — lo que ejecutan los atajos de bloqueo
+  y de notificaciones.
+- `scripts/modo-oscuro.sh` — modo oscuro, tema de iconos y fuente monoespaciada (gsettings).
+- `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `scripts/fuentes.sh` — instala JetBrainsMono Nerd Font en `~/.local/share/fonts`.
+
+## Un mismo estilo en todo
+
+| Motivo | Dónde aparece |
+|---|---|
+| Degradado carmesí→rosa con texto oscuro | Insignia テト, espacio activo, carpeta actual en la ruta de Thunar, botones principales, carpetas |
+| Línea carmesí→rubor que se desvanece | Barra de título de Ghostty, barra de Thunar, cabeceras GTK |
+| Selección con barrita carmesí a la izquierda | rofi, panel lateral de Thunar, menús contextuales |
+| Islas oscuras con borde vino y esquinas de 12–16 px | Módulos de waybar, rofi, notificaciones, menús, campos de texto |
+| Aura carmesí abajo a la derecha | Shaders de Ghostty, fondo de escritorio y de bloqueo |
+
+En Thunar, con `Ver ▸ Selector de ubicación ▸ Estilo de botones` cada carpeta de la ruta es una
+píldora y la actual lleva el degradado de la insignia. La terminal integrada de las versiones
+nuevas (4.21+) toma los colores del tema con el esquema «Sistema».
 
 ## Atajos (`Super` = tecla Windows)
 
@@ -43,7 +72,10 @@ segunda cambia el shell por defecto (hay que cerrar sesión).
 | Super+Shift+B | Firefox |
 | Super+Shift+Q | Cerrar ventana |
 | Super+Escape | Bloquear pantalla |
-| Super+Shift+E | Salir de sway |
+| Super+Shift+Escape | Salvapantallas: bloquear y apagar la pantalla (vuelve al mover el ratón) |
+| Super+Shift+E | Menú de energía: bloquear, suspender, cerrar sesión, reiniciar, apagar |
+| Super+Shift+N | Volver a mostrar la última notificación |
+| Super+Ctrl+N | No molestar (pausar / reanudar notificaciones) |
 | Super+Shift+C | Recargar configuración |
 | Super+←↑↓→ / H J K L | Mover el foco |
 | Super+Shift+←↑↓→ | Mover la ventana |

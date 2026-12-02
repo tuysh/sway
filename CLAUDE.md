@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Configuración personal del escritorio Sway de un equipo con **Fedora Sway Atomic 44**, pensada para
 reproducirse en otra máquina con `./install.sh`. Cubre sway (teclado, touchpad, atajos, apariencia,
-ventanas flotantes), waybar, rofi, tema GTK y modo oscuro, todo con un mismo estilo
-«重音テト × Gruvbox».
+ventanas flotantes), waybar, rofi, tema GTK e iconos (Thunar), fondo, bloqueo, notificaciones y
+modo oscuro, todo con un mismo estilo «重音テト × Gruvbox».
 
 El compositor instalado es **SwayFX 0.6** (fork de sway 1.12, vía COPR `swayfx/swayfx`), que reemplaza
 al paquete `sway` con `rpm-ostree override`.
@@ -23,6 +23,8 @@ swaymsg reload              # recargar tras editar un archivo ya enlazado (tambi
 sway -C                     # valida la sintaxis de la config (no detecta todo, ver «Verificación»)
 scripts/swayfx.sh           # instala SwayFX; pide sudo y reinicio, así que lo ejecuta el usuario
 scripts/zsh.sh              # zsh + oh-my-zsh; desde una terminal instala el paquete y hace chsh
+python3 iconos/generar.py   # regenera los SVG del tema de iconos Teto
+python3 fondos/generar.py   # regenera los fondos (necesita Pillow y Noto Sans/Serif CJK JP)
 ```
 
 `install.sh` es idempotente y es el único punto de entrada: cualquier archivo nuevo fuera de
@@ -45,16 +47,33 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `waybar/` (carpeta entera) | `~/.config/waybar` (la lanza el sistema: `bar { swaybar_command waybar }`) |
 | `rofi/` | `~/.config/rofi/` |
 | `gtk/gtk-N.0.css` | `~/.config/gtk-N.0/gtk.css` |
+| `iconos/Teto/` (carpeta entera) | `~/.local/share/icons/Teto` |
+| `fondos/*.png` | `~/.local/share/backgrounds/` |
+| `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
+| `scripts/bloquear.sh`, `scripts/notificaciones.sh` | `~/.config/sway/` (los llaman los atajos) |
+| `thunar/teto-ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
 
-Los fragmentos de `config.d/` se cargan en orden numérico y **después** de toda la config del
-sistema. Consecuencias:
+`enlazar` (en `install.sh`) respalda como `.bak.<fecha>` cualquier archivo normal que encuentre
+en el destino antes de poner el enlace. Dos cosas no son enlaces porque el archivo también guarda
+ajustes del usuario: la clave `TerminalEmulator` de `~/.config/xfce4/helpers.rc` y las claves de
+`gtk-N.0/settings.ini` (`scripts/modo-oscuro.sh`); se editan clave a clave.
 
-- Las variables (`$mod`, `$term`, `$menu`) ya están sustituidas en los atajos del sistema. Cambiar
-  `set $term` no basta: hay que volver a declarar el `bindsym` (ver `30-atajos.conf`).
+**Orden de carga.** `/etc/sway/config` (variables y atajos base) se lee primero. Su `include`
+final usa `layered-include`, que junta las tres carpetas y las ordena **por nombre de archivo, sin
+importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* que
+`60-bindings-*.conf`, `65-mode-passthrough.conf`, `90-bar.conf` y `90-swayidle.conf` de
+`/usr/share/sway/config.d/`. Consecuencias:
+
+- Las variables (`$mod`, `$term`, `$menu`) ya están sustituidas en los atajos de `/etc/sway/config`.
+  Cambiar `set $term` no basta: hay que volver a declarar el `bindsym` (ver `30-atajos.conf`).
+- En cambio, una variable definida aquí sí llega a los fragmentos del sistema de número mayor:
+  `set $lock_timeout` / `$screen_timeout` (`90-swayidle.conf`), `$brightness_step`, etc.
 - Antes de añadir un atajo, comprueba que no choque con los del sistema: `/etc/sway/config` y
   `/usr/share/sway/config.d/60-bindings-*.conf`, `65-mode-passthrough.conf`.
-- Para reemplazar a propósito un atajo existente usa `bindsym --no-warn`; sin él sway muestra la
-  barra roja de error.
+- Para reemplazar a propósito un atajo de `/etc/sway/config` usa `bindsym --no-warn`; sin él sway
+  muestra la barra de error. Un atajo que choque con uno de `60-bindings-*` daría el aviso allí
+  (el del sistema se carga después y gana): hay que usar otra tecla o sustituir el fragmento.
+- El código de esa config está en <https://gitlab.com/fedora/sigs/sway/sway-config-fedora>.
 
 - La inclusión es «por capas»: un fragmento de usuario con el **mismo nombre** que uno del sistema
   lo sustituye (p. ej. un `90-bar.conf` propio desactiva la barra de Fedora). Evita reutilizar
@@ -82,6 +101,15 @@ sistema. Consecuencias:
 - **Fuente:** waybar, rofi y sway usan «JetBrainsMono Nerd Font», instalada por `scripts/fuentes.sh`
   en `~/.local/share/fonts`. Sin ella los iconos de la barra salen como cuadros.
 - **Atajos:** `README.md` tiene la tabla completa de atajos; actualízala al cambiar un `bindsym`.
+- **Tema de iconos:** el nombre `Teto` se repite en `iconos/Teto/index.theme`,
+  `scripts/modo-oscuro.sh`, `rofi/config.rasi`, `dunst/dunstrc` y `mako/config`.
+- **Fondos:** `~/.local/share/backgrounds/teto.png` (`40-apariencia.conf`) y `teto-bloqueo.png`
+  (`swaylock/config`).
+- **Radios:** ventanas 12 px (`corner_radius`), rofi 16 px, notificaciones 14 px. Los
+  `layer_effects` de `50-swayfx.conf` repiten el radio de cada capa para que el desenfoque y la
+  sombra no asomen por las esquinas.
+- **Notificaciones:** a 12 px del borde y de la barra (`offset` en dunst, `margin` en mako), igual
+  que los márgenes de las ventanas.
 
 ### Paleta
 
@@ -96,8 +124,12 @@ vez de enlazar) y repetida a mano en waybar, rofi, GTK y `40-apariencia.conf`:
 | rosa / rubor | `#f4708e` / `#f2a6c8` |
 | vino (selección, bordes suaves) | `#a92f50` |
 
-Detalles de estilo recurrentes: degradado carmesí→rosa en insignias, `テト` y `♪` como motivos,
-esquinas redondeadas (12–16 px).
+Detalles de estilo recurrentes (el README tiene la tabla de dónde aparece cada uno): degradado
+carmesí→rosa con texto oscuro en lo activo, `テト` y `♪` como motivos, esquinas redondeadas
+(12–16 px), islas con borde vino translúcido, línea carmesí→rubor que se desvanece bajo las
+barras (viene de `GhosttyTheme/gtk/teto.css`), selección en listas con barrita carmesí a la
+izquierda (viene de rofi) y aura carmesí abajo a la derecha (viene de los shaders de Ghostty).
+Antes de inventar un recurso nuevo, reutiliza uno de estos.
 
 ### Waybar
 
@@ -137,7 +169,46 @@ Un paquete recién añadido con `rpm-ostree` no existe hasta reiniciar, pero se 
 montando el `/usr` del despliegue pendiente:
 `bwrap --bind / / --ro-bind /ostree/deploy/fedora/deploy/<hash>.0/usr /usr --dev-bind /dev /dev --proc /proc /usr/bin/zsh -i -c '…'`.
 
-`gtk/gtk-3.0.css` se aplica a **todas** las aplicaciones GTK3, no solo a Thunar.
+### GTK, Thunar e iconos
+
+`gtk/gtk-3.0.css` se aplica a **todas** las aplicaciones GTK3, no solo a Thunar: también a waybar
+(sus diseños ganan porque usan selectores con `#id`; tras tocar reglas genéricas como `button`,
+`scale` o `tooltip`, compara una captura de la barra antes y después). La parte específica de
+Thunar va al final, bajo `.thunar`. Clases que pone Thunar (de su código, `thunar/*.c`):
+`.thunar` (ventana), `.path-bar` / `.location-button` (ruta en botones), `.shortcuts-pane` y
+`.sidebar` (panel lateral), `.standard-view` (vista de archivos), `.split-view-inactive-pane`,
+`.preview-pane`, `.disk-space-usage-bar`, y `vte-terminal` / `#ssh-indicator` para la terminal
+integrada (≥ 4.21). Cosas que ya costaron:
+
+- Thunar tiñe el icono seleccionado **multiplicándolo** por el `background-color` de la vista en
+  estado `:selected` (o `:active` si la ventana no tiene el foco). Con un color opaco u oscuro el
+  icono sale negro: por eso ambos son carmesí/vino translúcidos.
+- El divisor de `GtkPaned` se pinta con `background-image: image(color)`; un `background-color`
+  rellena toda la zona de agarre y asoma junto a la barra de estado.
+- La especificidad manda: Adwaita usa `notebook > header > tabs > tab`; un selector más corto
+  con `:checked` pierde contra la regla base.
+- Los menús de GTK3 en Wayland son ventanas con transparencia: las esquinas redondas y la sombra
+  van en `.csd.popup decoration`, no en `menu`.
+- `gtk/gtk-4.0.css` define los colores dos veces: variables `:root { --accent-bg-color… }`
+  (libadwaita ≥ 1.6) y `@define-color` (anteriores). GTK < 4.16 avisa de `:root` y lo ignora.
+
+`iconos/Teto/` es un tema de iconos que hereda de Adwaita y solo redibuja carpetas, hogar,
+escritorio, papelera, equipo y discos. Los SVG los escribe `iconos/generar.py` (no los edites a
+mano). Thunar pide `go-home`, no `user-home`, para la carpeta personal del panel lateral. No hay
+`icon-theme.cache`: GTK lee la carpeta directamente.
+
+### Bloqueo, avisos y notificaciones
+
+- `scripts/bloquear.sh` envuelve `swaylock -f`; con `apagar` lanza un `swayidle` propio que apaga
+  la pantalla a los 3 s y lo quita al desbloquear. El bloqueo por inactividad lo hace Fedora
+  (`90-swayidle.conf`) con el mismo `swaylock`, así que comparte `swaylock/config`.
+- `swaynag/config`: `[error]` es la barra de errores de config de sway; `[warning]`, la de
+  preguntas.
+- Fedora Sway no fija el demonio de notificaciones; se tematizan dunst y mako, y
+  `scripts/notificaciones.sh` usa el que esté en marcha. Los avisos de volumen y brillo del
+  sistema llevan `-h int:value:N`: salen con barra de progreso.
+- `rofi/energia.sh` es el menú de energía. Los iconos Nerd Font van como UTF-8 literal: escritos
+  con `$'\U…'` dependen del locale con que arranque sway y pueden salir como texto.
 
 ## Verificación
 
@@ -155,6 +226,14 @@ Para rofi: `rofi -dump-theme >/dev/null`. Para GTK: lanzar la aplicación desde 
 Los cambios visuales se comprueban con una captura (`grim [-g "x,y WxH"] archivo.png`) y leyendo
 la imagen.
 
+Sin el equipo delante (p. ej. en un contenedor) casi todo se puede ver igual con sway sin
+pantalla: `WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 dbus-run-session
+sway -c prueba.conf`, donde `prueba.conf` define `$mod`, un `output HEADLESS-1 resolution
+1920x1080`, incluye `~/.config/sway/config.d/*.conf` y lanza waybar; después `grim` captura como
+siempre. `thunar <archivo>` abre la carpeta con ese archivo seleccionado, `xfconf-query -c thunar`
+cambia vista y estilo de ruta sin ratón, `pkill -USR1 swaylock` desbloquea, y rofi (si es la
+versión X11) corre en `Xvfb`. No confirmes «Apagar» ni «Reiniciar» al probar el menú de energía.
+
 ## Entorno
 
 - **Sistema inmutable:** no hay `dnf`. Los paquetes del sistema van con `rpm-ostree` y requieren
@@ -166,4 +245,6 @@ la imagen.
 - **Bash con `set -euo pipefail`:** no uses `orden | grep -q` en condiciones; el SIGPIPE hace fallar
   la tubería. Compara contra una variable o redirige a `/dev/null`.
 - Programas disponibles: ghostty (terminal por defecto), foot, rofi 2.0, waybar, thunar, firefox,
-  grim/slurp/grimshot, swaylock, pavucontrol, nm-applet, blueman, brightnessctl, playerctl.
+  grim/slurp/grimshot, swaylock, swayidle, pavucontrol, nm-applet, blueman, brightnessctl,
+  playerctl. El demonio de notificaciones (dunst o mako) depende de la imagen: compruébalo con
+  `pgrep -a dunst mako` antes de dar algo por hecho.
