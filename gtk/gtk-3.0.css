@@ -1,6 +1,11 @@
 /* 重音テト × Gruvbox — retoque de Adwaita-dark para aplicaciones GTK3
- * (Thunar, pavucontrol, editor de conexiones…). Misma paleta que waybar y Ghostty.
- * Se enlaza en ~/.config/gtk-3.0/gtk.css */
+ * (Thunar, editor de conexiones, blueman, diálogos…). Misma paleta y mismas formas que
+ * waybar, rofi y el cromo de Ghostty (~/Proyectos/GhosttyTheme/gtk/teto.css):
+ *   · islas con borde vino translúcido y esquinas de 12–14 px, como los módulos de la barra
+ *   · lo activo en degradado carmesí→rosa con texto oscuro, como la insignia テト
+ *   · línea carmesí→rubor que se desvanece bajo las barras, como la barra de título de Ghostty
+ *   · selección en listas con barrita carmesí a la izquierda, como rofi
+ * Se enlaza en ~/.config/gtk-3.0/gtk.css. Las carpetas rosas son el tema de iconos «Teto» (iconos/). */
 
 @define-color teto_bg      #1d2021;
 @define-color teto_bg1     #282828;
@@ -14,8 +19,9 @@
 @define-color teto_rose    #f4708e;
 @define-color teto_blush   #f2a6c8;
 @define-color teto_wine    #a92f50;
+@define-color teto_yellow  #fabd2f;
 
-/* Colores con nombre que consultan muchas aplicaciones */
+/* Colores con nombre que consultan Adwaita y muchas aplicaciones */
 @define-color theme_bg_color @teto_bg;
 @define-color theme_fg_color @teto_fg;
 @define-color theme_base_color @teto_bg1;
@@ -25,18 +31,27 @@
 @define-color theme_unfocused_bg_color @teto_bg;
 @define-color theme_unfocused_fg_color @teto_fg;
 @define-color theme_unfocused_base_color @teto_bg1;
+@define-color theme_unfocused_text_color @teto_fg;
 @define-color theme_unfocused_selected_bg_color @teto_wine;
 @define-color theme_unfocused_selected_fg_color @teto_bright;
 @define-color insensitive_bg_color @teto_bg;
 @define-color insensitive_fg_color @teto_dim;
+@define-color insensitive_base_color @teto_bg1;
 @define-color borders @teto_bg3;
 @define-color unfocused_borders @teto_bg3;
+@define-color warning_color @teto_yellow;
+@define-color error_color @teto_crimson;
+@define-color success_color #b8bb26;
 @define-color link_color @teto_rose;
 @define-color visited_link_color @teto_blush;
+@define-color content_view_bg @teto_bg1;
+@define-color text_view_bg @teto_bg1;
 
 * {
     outline-color: alpha(@teto_crimson, 0.5);
+    -gtk-outline-radius: 8px;
     caret-color: @teto_crimson;
+    -gtk-secondary-caret-color: @teto_rose;
 }
 
 /* ── Fondos generales ──────────────────────────── */
@@ -47,67 +62,125 @@ window, .background, dialog, box.vertical > statusbar {
 
 label { color: inherit; }
 label:disabled, *:disabled { color: @teto_dim; }
-*:link { color: @teto_rose; }
+label.dim-label, .dim-label { color: @teto_dim; opacity: 1; }
+*:link, button.link > label { color: @teto_rose; }
+*:link:visited { color: @teto_blush; }
 
 /* Vistas de contenido (lista de archivos, texto) */
-.view, iconview, treeview.view, textview text, list, .thunar .standard-view {
+.view, iconview, treeview.view, textview text, list {
     background-color: @teto_bg1;
     color: @teto_fg;
 }
 
-/* Selección */
+/* Selección: vino, como la selección de Ghostty */
 .view:selected, .view:selected:focus, iconview:selected, iconview:selected:focus,
 treeview.view:selected, treeview.view:selected:focus,
 row:selected, list row:selected,
 selection, entry selection, label selection, textview text selection,
-.rubberband, rubberband {
+flowbox flowboxchild:selected {
     background-color: @teto_wine;
     color: @teto_bright;
 }
-.rubberband, rubberband {
-    background-color: alpha(@teto_crimson, 0.25);
-    border: 1px solid @teto_crimson;
-}
-row:hover, .view:hover { background-color: alpha(@teto_crimson, 0.10); }
+row:hover { background-color: alpha(@teto_crimson, 0.10); }
 row:selected:hover { background-color: @teto_wine; }
+row { transition: background-color 160ms ease; }
+
+/* Rectángulo de selección con el ratón */
+.rubberband, rubberband, .view.rubberband, treeview.view.rubberband {
+    background-color: alpha(@teto_crimson, 0.18);
+    border: 1px solid @teto_crimson;
+    border-radius: 6px;
+}
 
 /* Cabeceras de columnas (vista de lista) */
 treeview.view header button {
     background-image: none;
-    background-color: @teto_bg;
+    background-color: @teto_bg1;
     color: @teto_dim;
+    border-style: none none solid none;
+    border-width: 1px;
     border-color: @teto_bg3;
+    border-radius: 0;
     box-shadow: none;
     font-weight: bold;
+    padding: 4px 10px;
 }
-treeview.view header button:hover { color: @teto_fg; }
+treeview.view header button:hover { color: @teto_bright; background-color: alpha(@teto_crimson, 0.08); }
+treeview.view header button:last-child { border-right-style: none; }
+treeview.view.expander { color: @teto_dim; }
+treeview.view.expander:hover { color: @teto_crimson; }
+treeview.view.expander:selected { color: @teto_bright; }
+treeview.view.progressbar { background-image: linear-gradient(to right, @teto_crimson, @teto_blush); border: none; border-radius: 4px; }
+treeview.view.trough { background-color: @teto_bg3; border: none; border-radius: 4px; }
 
 /* ── Barras: título, herramientas, menú ────────── */
-headerbar, .titlebar, toolbar, .toolbar, menubar, .menubar, .primary-toolbar,
-actionbar, .location-bar, .path-bar-box {
-    background-image: none;
+/* La línea carmesí→rubor que se desvanece es la misma de la barra de título de Ghostty */
+headerbar, .titlebar, toolbar, .toolbar, .primary-toolbar {
     background-color: @teto_bg;
+    background-image: linear-gradient(to right, @teto_crimson, @teto_blush 45%, alpha(@teto_blush, 0) 85%);
+    background-size: 100% 2px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
     color: @teto_fg;
-    border-color: @teto_bg3;
+    border-color: transparent;
+    border-width: 0;
     box-shadow: none;
 }
-toolbar, .primary-toolbar {
-    border-bottom: 2px solid alpha(@teto_crimson, 0.6);
+headerbar:backdrop, .titlebar:backdrop, toolbar:backdrop {
+    background-image: linear-gradient(to right, alpha(@teto_wine, 0.7), alpha(@teto_wine, 0) 70%);
 }
-menubar > menuitem:hover { background-color: alpha(@teto_crimson, 0.22); color: @teto_bright; }
+headerbar { min-height: 42px; padding: 0 8px; }
+headerbar .title { font-weight: 800; color: @teto_bright; }
+headerbar .subtitle { color: @teto_dim; }
+/* Barra de título de las ventanas con decoración propia */
+.csd decoration, decoration {
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 6px 18px alpha(black, 0.45), 0 0 0 1px alpha(@teto_wine, 0.55);
+}
+.csd.popup decoration, .csd.tiled decoration, .maximized decoration, .fullscreen decoration,
+.solid-csd decoration { border-radius: 0; box-shadow: none; }
+
+menubar, .menubar, actionbar {
+    background-image: none;
+    background-color: @teto_bg;
+    color: @teto_dim;
+    border: none;
+    box-shadow: none;
+    padding: 2px 4px;
+}
+menubar > menuitem { padding: 4px 10px; border-radius: 8px; color: @teto_dim; transition: color 160ms ease; }
+menubar > menuitem:hover {
+    background-color: alpha(@teto_crimson, 0.18);
+    color: @teto_bright;
+    box-shadow: none;
+}
+menubar > menuitem label { color: inherit; }
 
 /* ── Panel lateral ─────────────────────────────── */
-.sidebar, .sidebar .view, .sidebar list, placessidebar, placessidebar list,
-.shortcuts-pane, .shortcuts-pane .view, stacksidebar list {
+.sidebar, .sidebar .view, .sidebar list, placessidebar, placessidebar list, stacksidebar list,
+.shortcuts-pane, .shortcuts-pane .view {
     background-color: @teto_bg;
     color: @teto_fg;
+    border: none;
 }
+/* Fila activa: degradado carmesí que se apaga + barrita a la izquierda (como rofi) */
 .sidebar .view:selected, .sidebar row:selected, placessidebar row:selected,
-.shortcuts-pane .view:selected {
-    background-color: alpha(@teto_crimson, 0.25);
+.shortcuts-pane .view:selected, stacksidebar row:selected {
+    background-color: transparent;
+    background-image: linear-gradient(to right, alpha(@teto_crimson, 0.40), alpha(@teto_crimson, 0.10));
+    box-shadow: inset 3px 0 0 0 @teto_crimson;
     color: @teto_bright;
 }
-paned > separator { background-image: none; background-color: @teto_bg3; }
+.sidebar .view:hover, placessidebar row:hover { background-color: alpha(@teto_crimson, 0.08); }
+placessidebar row { border-radius: 0 10px 10px 0; margin-right: 6px; }
+
+/* Adwaita dibuja la línea del divisor como imagen de 1 px dentro de una zona de agarre
+ * más ancha: se cambia la imagen, no el color de fondo (que pintaría toda la zona) */
+paned > separator {
+    background-color: transparent;
+    background-image: image(@teto_bg3);
+}
+paned > separator:hover { background-image: image(@teto_crimson); }
 separator { background-color: @teto_bg3; }
 
 /* ── Botones ───────────────────────────────────── */
@@ -115,94 +188,182 @@ button {
     background-image: none;
     background-color: @teto_bg2;
     color: @teto_fg;
-    border: 1px solid @teto_bg3;
-    border-radius: 8px;
+    border: 1px solid alpha(@teto_wine, 0.45);
+    border-radius: 10px;
     box-shadow: none;
     text-shadow: none;
     -gtk-icon-shadow: none;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-button:hover { background-color: alpha(@teto_crimson, 0.22); color: @teto_bright; border-color: alpha(@teto_crimson, 0.5); }
+button:hover {
+    background-color: alpha(@teto_crimson, 0.20);
+    color: @teto_bright;
+    border-color: alpha(@teto_crimson, 0.6);
+}
 button:active, button:checked {
+    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose);
     background-color: @teto_crimson;
     color: @teto_bg;
     border-color: @teto_crimson;
 }
-button:disabled { background-color: @teto_bg1; color: @teto_dim; }
-button.flat, toolbar button, headerbar button, .path-bar button, actionbar button {
+button:checked label, button:active label { color: @teto_bg; }
+button:disabled { background-color: @teto_bg1; color: @teto_dim; border-color: @teto_bg3; }
+button.flat, toolbar button, headerbar button, actionbar button, .inline-toolbar button {
     background-color: transparent;
     border-color: transparent;
 }
-toolbar button:hover, headerbar button:hover, .path-bar button:hover, button.flat:hover {
+toolbar button:hover, headerbar button:hover, button.flat:hover, actionbar button:hover {
     background-color: alpha(@teto_crimson, 0.18);
     border-color: transparent;
+    color: @teto_bright;
 }
-toolbar button:checked, headerbar button:checked, .path-bar button:checked, button.flat:checked {
-    background-color: alpha(@teto_crimson, 0.30);
+toolbar button:checked, headerbar button:checked, button.flat:checked {
+    background-image: none;
+    background-color: alpha(@teto_crimson, 0.28);
     color: @teto_bright;
     border-color: transparent;
     box-shadow: inset 0 -2px 0 0 @teto_crimson;
 }
-button.suggested-action {
-    background-color: @teto_crimson; color: @teto_bg; border-color: @teto_crimson; font-weight: bold;
+toolbar button:checked label, headerbar button:checked label, button.flat:checked label { color: @teto_bright; }
+toolbar button:active, headerbar button:active { background-color: alpha(@teto_crimson, 0.32); background-image: none; color: @teto_bright; }
+button.suggested-action, button.default {
+    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose 60%, @teto_blush);
+    background-color: @teto_crimson;
+    color: @teto_bg;
+    border-color: transparent;
+    font-weight: bold;
 }
-button.suggested-action:hover { background-color: @teto_rose; color: @teto_bg; }
-button.destructive-action { background-color: @teto_wine; color: @teto_bright; border-color: @teto_wine; }
+button.suggested-action label { color: @teto_bg; }
+button.suggested-action:hover { background-image: linear-gradient(135deg, @teto_rose, @teto_blush); }
+button.destructive-action { background-image: none; background-color: @teto_wine; color: @teto_bright; border-color: @teto_wine; }
+button.destructive-action:hover { background-color: @teto_crimson; color: @teto_bg; }
+button.circular { border-radius: 9999px; }
+/* Botones de la barra de título (cerrar, maximizar) */
+headerbar button.titlebutton { border-radius: 9999px; padding: 2px; min-width: 20px; min-height: 20px; }
+headerbar button.titlebutton.close:hover { background-color: @teto_crimson; color: @teto_bg; }
+
+/* Grupos de botones pegados (linked) */
+.linked > button { border-radius: 0; }
+.linked > button:first-child { border-radius: 10px 0 0 10px; }
+.linked > button:last-child { border-radius: 0 10px 10px 0; }
+.linked > button:only-child { border-radius: 10px; }
 
 /* ── Campos de texto ───────────────────────────── */
-entry, spinbutton, .path-bar entry {
+entry, spinbutton {
     background-image: none;
     background-color: @teto_bg2;
     color: @teto_bright;
-    border: 1px solid @teto_bg3;
-    border-radius: 8px;
+    border: 1px solid alpha(@teto_wine, 0.55);
+    border-radius: 10px;
     box-shadow: none;
+    padding-left: 10px;
+    padding-right: 10px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 entry:focus, spinbutton:focus-within {
     border-color: @teto_crimson;
-    box-shadow: 0 0 0 1px alpha(@teto_crimson, 0.4);
+    box-shadow: 0 0 0 2px alpha(@teto_crimson, 0.25);
 }
+entry.error, entry.warning { border-color: @teto_yellow; color: @teto_yellow; }
 entry image { color: @teto_dim; }
+entry image:hover { color: @teto_crimson; }
+entry progress { border-bottom: 2px solid @teto_crimson; background: none; box-shadow: none; }
 spinbutton entry, spinbutton button { border: none; background-color: transparent; box-shadow: none; }
+spinbutton { padding: 0; }
+spinbutton entry { padding-left: 10px; }
 
 combobox button, combobox box > button.combo { background-color: @teto_bg2; }
 
 /* ── Menús y emergentes ────────────────────────── */
-menu, .menu, .context-menu, popover, popover.background {
+/* GTK3 en Wayland dibuja los menús en una ventana con transparencia:
+ * la sombra y las esquinas van en la decoración del emergente */
+.csd.popup decoration {
+    border-radius: 12px;
+    box-shadow: 0 8px 22px alpha(black, 0.5), 0 0 0 1px alpha(@teto_wine, 0.75);
+}
+menu, .menu, .context-menu {
     background-color: @teto_bg2;
     color: @teto_fg;
-    border: 1px solid alpha(@teto_wine, 0.7);
-    border-radius: 10px;
-    padding: 4px;
+    border: none;
+    border-radius: 12px;
+    padding: 6px;
 }
-menu menuitem, .menu menuitem { border-radius: 6px; padding: 5px 8px; }
-menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover {
-    background-color: alpha(@teto_crimson, 0.28);
+menu menuitem, .menu menuitem {
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-height: 18px;
+    text-shadow: none;
+    transition: background-color 120ms ease;
+}
+/* Elemento resaltado: degradado y barrita como la selección de rofi */
+menu menuitem:hover, .menu menuitem:hover {
+    background-color: transparent;
+    background-image: linear-gradient(to right, alpha(@teto_crimson, 0.42), alpha(@teto_crimson, 0.14));
+    box-shadow: inset 3px 0 0 0 @teto_crimson;
     color: @teto_bright;
 }
-menu menuitem:disabled { color: @teto_dim; }
-menu separator { background-color: @teto_line; margin: 4px 0; }
+menu menuitem:hover label, menu menuitem:hover accelerator { color: @teto_bright; }
+menu menuitem accelerator { color: alpha(@teto_dim, 0.8); }
+menu menuitem:disabled, menu menuitem:disabled label { color: alpha(@teto_dim, 0.6); }
+menu menuitem arrow { color: @teto_dim; }
+menu menuitem check, menu menuitem radio { background-color: transparent; border-color: @teto_line; }
+menu menuitem check:checked, menu menuitem radio:checked { color: @teto_crimson; background-color: transparent; border-color: transparent; }
+menu separator, .menu separator { background-color: @teto_line; margin: 5px 6px; min-height: 1px; }
+menu > arrow { background-color: @teto_bg2; color: @teto_dim; border: none; }
 
-tooltip, tooltip.background {
-    background-color: @teto_bg;
-    border: 1px solid @teto_wine;
-    border-radius: 8px;
+popover, popover.background {
+    background-color: @teto_bg2;
+    color: @teto_fg;
+    border: 1px solid alpha(@teto_wine, 0.75);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px alpha(black, 0.45);
+    padding: 6px;
 }
-tooltip label { color: @teto_fg; }
+popover modelbutton { border-radius: 8px; padding: 6px 10px; }
+popover modelbutton:hover {
+    background-image: linear-gradient(to right, alpha(@teto_crimson, 0.42), alpha(@teto_crimson, 0.14));
+    box-shadow: inset 3px 0 0 0 @teto_crimson;
+    color: @teto_bright;
+}
 
-/* ── Pestañas ──────────────────────────────────── */
-notebook, notebook > stack { background-color: @teto_bg1; }
+tooltip, tooltip.background, .tooltip {
+    background-color: alpha(@teto_bg, 0.97);
+    border: 1px solid @teto_wine;
+    border-radius: 10px;
+    padding: 2px;
+}
+tooltip label, tooltip * { color: @teto_fg; }
+
+/* ── Pestañas (como las de Ghostty) ────────────── */
+notebook, notebook > stack:not(:only-child) { background-color: @teto_bg1; }
 notebook > header {
     background-color: @teto_bg;
-    border-color: @teto_bg3;
+    border: none;
+    box-shadow: none;
+    padding: 4px 6px 0 6px;
 }
-notebook > header tab { color: @teto_dim; background-image: none; box-shadow: none; border-color: transparent; }
-notebook > header tab:hover { background-color: alpha(@teto_crimson, 0.12); color: @teto_fg; }
-notebook > header tab:checked {
-    background-color: alpha(@teto_crimson, 0.20);
+notebook > header > tabs > tab {
+    color: @teto_dim;
+    background-image: none;
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    border-radius: 8px;
+    margin: 2px 2px 4px 2px;
+    padding: 4px 12px;
+    min-height: 22px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+notebook > header > tabs > tab:hover { background-color: alpha(@teto_crimson, 0.12); color: @teto_fg; box-shadow: none; }
+notebook > header > tabs > tab:checked {
+    background-color: alpha(@teto_crimson, 0.22);
     color: @teto_bright;
     box-shadow: inset 0 -2px 0 0 @teto_crimson;
 }
+notebook > header > tabs > tab:checked label { font-weight: bold; color: @teto_bright; }
+notebook > header > tabs > tab button.flat { min-width: 18px; min-height: 18px; padding: 0; border-radius: 9999px; color: @teto_dim; }
+notebook > header > tabs > tab button.flat:hover { background-color: @teto_crimson; color: @teto_bg; }
+notebook > header > tabs > arrow { color: @teto_dim; }
 
 /* ── Controles ─────────────────────────────────── */
 check, radio {
@@ -211,8 +372,12 @@ check, radio {
     border: 1px solid @teto_line;
     color: @teto_bg;
     box-shadow: none;
+    -gtk-icon-shadow: none;
 }
+check { border-radius: 5px; }
+check:hover, radio:hover { border-color: @teto_crimson; }
 check:checked, radio:checked, check:indeterminate {
+    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose);
     background-color: @teto_crimson;
     border-color: @teto_crimson;
     color: @teto_bg;
@@ -220,40 +385,228 @@ check:checked, radio:checked, check:indeterminate {
 switch {
     background-image: none;
     background-color: @teto_bg3;
-    border-color: @teto_line;
+    border: 1px solid @teto_line;
+    border-radius: 9999px;
 }
-switch:checked { background-color: @teto_crimson; border-color: @teto_crimson; }
-switch slider { background-image: none; background-color: @teto_bright; border-color: @teto_line; box-shadow: none; }
-
-scale trough, progressbar trough, levelbar trough {
-    background-color: @teto_bg3;
-    border-color: transparent;
-}
-scale highlight, progressbar progress, levelbar block.filled {
+switch:checked {
     background-image: linear-gradient(to right, @teto_crimson, @teto_rose);
     background-color: @teto_crimson;
-    border-color: transparent;
+    border-color: @teto_crimson;
 }
+switch slider {
+    background-image: none;
+    background-color: @teto_bright;
+    border: none;
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px alpha(black, 0.4);
+}
+
+scale trough, progressbar trough, levelbar trough {
+    background-image: none;
+    background-color: @teto_bg3;
+    border: none;
+    border-radius: 9999px;
+}
+/* Mismo degradado que los deslizadores de la barra (diseño «orbes») */
+scale highlight, progressbar progress, levelbar block.filled {
+    background-image: linear-gradient(to right, @teto_crimson, @teto_blush);
+    background-color: @teto_crimson;
+    border: none;
+    border-radius: 9999px;
+}
+levelbar block.low { background-color: @teto_yellow; background-image: none; }
+levelbar block.empty { background-color: @teto_bg3; background-image: none; }
 scale slider {
     background-image: none;
     background-color: @teto_bright;
-    border-color: @teto_crimson;
-    box-shadow: none;
+    border: 2px solid @teto_crimson;
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px alpha(black, 0.4);
 }
+scale slider:hover { background-color: @teto_blush; }
 
-/* ── Barras de desplazamiento ──────────────────── */
+/* ── Barras de desplazamiento (finas, como las de Ghostty) ── */
 scrollbar { background-color: transparent; border-color: transparent; }
 scrollbar slider {
-    background-color: @teto_line;
-    border-radius: 8px;
+    background-color: alpha(@teto_crimson, 0.45);
+    border: 2px solid transparent;
+    border-radius: 9999px;
     min-width: 6px;
     min-height: 6px;
 }
-scrollbar slider:hover { background-color: @teto_wine; }
+scrollbar slider:hover { background-color: alpha(@teto_crimson, 0.75); }
 scrollbar slider:active { background-color: @teto_crimson; }
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider {
+    background-color: alpha(@teto_crimson, 0.6);
+    min-width: 3px;
+    min-height: 3px;
+    border: 1px solid transparent;
+}
 
 /* ── Varios ────────────────────────────────────── */
-statusbar, .statusbar { background-color: @teto_bg; color: @teto_dim; font-size: 0.92em; }
-frame > border, .frame { border-color: @teto_bg3; }
+statusbar, .statusbar {
+    background-color: @teto_bg;
+    color: @teto_dim;
+    font-size: 0.92em;
+    border-top: 1px solid @teto_bg3;
+    padding: 0 6px;
+}
+frame > border, .frame { border-color: @teto_bg3; border-radius: 10px; }
 infobar, infobar.info > revealer > box { background-color: @teto_bg2; color: @teto_fg; }
-infobar.warning > revealer > box, infobar.error > revealer > box { background-color: @teto_wine; color: @teto_bright; }
+infobar.question > revealer > box { background-color: @teto_bg2; color: @teto_fg; border-bottom: 2px solid @teto_rose; }
+infobar.warning > revealer > box, infobar.error > revealer > box {
+    background-image: linear-gradient(to right, @teto_wine, alpha(@teto_wine, 0.55));
+    background-color: @teto_wine;
+    color: @teto_bright;
+}
+infobar label { color: inherit; }
+messagedialog .titlebar { background-image: none; }
+messagedialog .dialog-action-area button { border-radius: 10px; margin: 4px; }
+list row.activatable:hover, listbox row.activatable:hover { background-color: alpha(@teto_crimson, 0.10); }
+calendar { background-color: @teto_bg1; color: @teto_fg; border: 1px solid @teto_bg3; border-radius: 10px; }
+calendar:selected { background-color: @teto_crimson; color: @teto_bg; border-radius: 6px; }
+calendar.header { color: @teto_blush; border: none; }
+calendar.highlight { color: @teto_crimson; }
+image.drag-icon, .dnd { background-color: alpha(@teto_crimson, 0.2); }
+
+/* Terminales VTE embebidas (terminal integrada de Thunar ≥ 4.21, entre otras):
+ * con el esquema «Sistema» toman fondo, texto y cursor de aquí, como Ghostty */
+vte-terminal {
+    background-color: @teto_bg1;
+    color: @teto_fg;
+    padding: 8px 12px;
+}
+
+/* ════════════════════════════════════════════════
+ * ── Thunar ──────────────────────────────────────
+ * ════════════════════════════════════════════════ */
+
+/* Barra de ubicación: botones redondos y entrada como una isla de la barra */
+.thunar toolbar {
+    padding: 6px 10px 8px 10px;
+    background-color: @teto_bg;
+    background-image: linear-gradient(to right, @teto_crimson, @teto_blush 45%, alpha(@teto_blush, 0) 85%);
+    background-size: 100% 2px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+}
+.thunar toolbar:backdrop {
+    background-image: linear-gradient(to right, alpha(@teto_wine, 0.7), alpha(@teto_wine, 0) 70%);
+}
+.thunar toolbar button {
+    border-radius: 10px;
+    padding: 4px 6px;
+    color: @teto_fg;
+}
+.thunar toolbar button:hover { color: @teto_crimson; background-color: alpha(@teto_crimson, 0.14); }
+.thunar toolbar button:disabled, .thunar toolbar button:disabled image { color: alpha(@teto_dim, 0.45); }
+.thunar toolbar entry {
+    background-color: alpha(@teto_bg2, 0.9);
+    border-radius: 14px;
+    min-height: 30px;
+    padding-left: 12px;
+}
+.thunar toolbar entry:focus { background-color: @teto_bg2; }
+.thunar toolbar entry image.left { color: @teto_crimson; }
+
+/* Ruta en botones (Ver ▸ Estilo de la barra de ubicación ▸ Botones):
+ * cada carpeta es una píldora; la actual, en el degradado de la insignia テト */
+.thunar .path-bar { margin: 0 2px; }
+.thunar .path-bar button, .thunar .location-button {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 3px 12px;
+    margin: 0 1px;
+    color: @teto_dim;
+    font-weight: 600;
+}
+.thunar .path-bar button:hover, .thunar .location-button:hover {
+    background-color: alpha(@teto_crimson, 0.16);
+    border-color: alpha(@teto_wine, 0.55);
+    color: @teto_bright;
+}
+.thunar .path-bar button:checked, .thunar .location-button:checked {
+    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose 60%, @teto_blush);
+    background-color: @teto_crimson;
+    color: @teto_bg;
+    border-color: transparent;
+    box-shadow: none;
+    font-weight: 800;
+}
+.thunar .path-bar button:checked label, .thunar .path-bar button:checked image,
+.thunar .location-button:checked label, .thunar .location-button:checked image { color: @teto_bg; }
+.thunar .path-bar button.slider-button { padding: 3px 4px; color: @teto_crimson; }
+
+/* Panel lateral: más oscuro que la vista, como la parte izquierda de la barra */
+.thunar .sidebar, .thunar .shortcuts-pane, .thunar .shortcuts-pane .view {
+    background-color: @teto_bg;
+    border: none;
+}
+.thunar .shortcuts-pane .view { padding: 4px 0; }
+.thunar .sidebar .view:hover { background-color: alpha(@teto_crimson, 0.08); }
+/* Uso del disco bajo cada dispositivo */
+.thunar .disk-space-usage-bar.progressbar,
+.thunar .disk-space-usage-bar {
+    background-image: linear-gradient(to right, @teto_crimson, @teto_blush);
+    background-color: @teto_crimson;
+    border: none;
+    border-radius: 9999px;
+}
+.thunar .disk-space-usage-bar.trough { background-image: none; background-color: @teto_bg3; }
+.thunar .disk-space-usage-bar--warning { background-image: none; background-color: @teto_yellow; }
+.thunar .disk-space-usage-bar--error { background-image: none; background-color: @teto_crimson; }
+
+/* Vista de archivos: el fondo de Ghostty */
+.thunar .standard-view, .thunar .standard-view .view {
+    background-color: @teto_bg1;
+    border: none;
+}
+/* Archivo seleccionado: tarjeta redondeada carmesí translúcido */
+.thunar .standard-view .view:selected,
+.thunar .standard-view iconview:selected {
+    background-color: alpha(@teto_crimson, 0.30);
+    color: @teto_bright;
+    border-radius: 10px;
+}
+.thunar .standard-view .view:selected:focus,
+.thunar .standard-view iconview:selected:focus {
+    background-color: alpha(@teto_crimson, 0.40);
+}
+/* Thunar tiñe el icono seleccionado multiplicándolo por este color (o por el de :active si
+ * la ventana no tiene el foco): con un carmesí translúcido el icono queda rosado, no negro */
+.thunar .standard-view .view:active { background-color: alpha(@teto_wine, 0.30); }
+/* En la vista de lista, un color opaco para que todas las columnas queden iguales */
+.thunar .standard-view treeview.view:selected,
+.thunar .standard-view treeview.view:selected:focus {
+    border-radius: 0;
+    background-color: mix(@teto_bg1, @teto_crimson, 0.32);
+}
+.thunar .standard-view treeview.view:active { background-color: transparent; }
+/* Al arrastrar sobre la vista */
+.thunar .standard-view:drop(active) { border: 2px solid @teto_crimson; box-shadow: inset 0 0 12px alpha(@teto_crimson, 0.25); }
+
+/* Vista dividida (F3): el panel inactivo se apaga al fondo de la barra */
+.thunar .split-view-inactive-pane .view,
+.thunar .split-view-inactive-pane .standard-view { background-color: @teto_bg; }
+.thunar .split-view-inactive-pane .view:selected { background-color: alpha(@teto_wine, 0.35); }
+
+/* Panel de vista previa */
+.thunar .preview-pane { background-color: @teto_bg; border-left: 1px solid @teto_bg3; }
+
+/* Pestañas de Thunar */
+.thunar notebook > header { background-color: @teto_bg; border-bottom: 1px solid @teto_bg3; }
+
+/* Indicador SSH de la terminal integrada */
+label#ssh-indicator {
+    background-image: linear-gradient(135deg, @teto_crimson, @teto_rose);
+    color: @teto_bg;
+    border-radius: 8px;
+    padding: 2px 8px;
+}
+
+/* Barra de estado: «9 carpetas | Espacio libre…» */
+.thunar statusbar { min-height: 26px; }
+
+/* Diálogos de progreso de copia/movimiento */
+.thunar-progress-view progressbar progress { background-image: linear-gradient(to right, @teto_crimson, @teto_blush); }
