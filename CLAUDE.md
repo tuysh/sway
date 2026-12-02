@@ -160,6 +160,17 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   `#window label` lleva el fondo redondeado. El grupo `#cinta` tiene `padding-left: 14px` para
   compensar el margen del primer segmento visible, sea cual sea (sin pantalla integrada no hay
   `backlight`; sin adaptador, `bluetooth` se oculta).
+- waybar solo repinta la caja de cada módulo: un segmento que **cambia de fondo** (batería en
+  aviso o crítica) no puede montar sobre el vecino, o la franja solapada se queda con el color
+  viejo. La batería usa el mismo truco que el título: `#cinta > *:last-child` continúa el color
+  de la red y `#battery` va sin margen negativo. Por lo mismo, los hijos directos de un grupo
+  son cajas de eventos: el módulo es `#grupo > * > *`.
+- Opciones de `cinta.jsonc` que ya fallaron: en `rewrite` (std::regex sobre bytes) las rayas
+  «—» y «–» no pueden ir en una clase `[—–-]`, van como alternativas `(—|–|-)`; en `mpris`,
+  `dynamic-len` sin `title-len` no recorta el título, lo descarta entero; `backlight` y
+  `pulseaudio` necesitan `smooth-scrolling-threshold` para que el touchpad no los dispare; un
+  reproductor detenido deja la etiqueta vacía a la vista, por eso el fondo va en
+  `#mpris.playing, #mpris.paused`.
 - `waybar/silencio.sh` alimenta `custom/silencio` (texto vacío = módulo oculto);
   `scripts/notificaciones.sh` manda `SIGRTMIN+8` a waybar para que cambie al instante.
 - La primera línea de cada `<nombre>.jsonc` es `// desc: …`; `cambiar.sh` la muestra en el menú.

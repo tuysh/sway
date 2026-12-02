@@ -90,20 +90,27 @@ window#waybar.empty #workspaces { border-radius: 14px; }
     padding-right: 16px;
     border-radius: 14px;
 }
-/* El primer segmento visible no tiene nada debajo: sin sombra */
-#cinta > *:first-child { box-shadow: none; }
+/* El primer segmento visible no tiene nada debajo: sin sombra (cada módulo va dentro de
+ * una caja de eventos, por eso el segmento es el hijo del hijo) */
+#cinta > *:first-child > * { box-shadow: none; }
+
+/* La batería cambia de fondo (aviso, crítica) y waybar solo repinta la caja de cada módulo:
+ * lo que montase sobre la red se quedaría con el color viejo. Por eso no monta: su caja
+ * continúa el color de la red en los primeros 14 px y el segmento redondeado va encima */
+#cinta > *:last-child { background: linear-gradient(to right, @paso4 14px, transparent 14px); }
+#battery { margin-left: 0; }
+#network { padding-right: 14px; }
 
 /* Estados */
-#bluetooth.off, #bluetooth.disabled { color: alpha(@bright, 0.45); }
+/* El icono ya cambia con el estado; la atenuación es suave para que el texto siga leyéndose */
+#bluetooth.off, #bluetooth.disabled { color: alpha(@bright, 0.7); }
 #bluetooth.connected { color: @blush; }
-#pulseaudio.muted { color: alpha(@bright, 0.5); }
-#network.disconnected { color: alpha(@bg, 0.55); }
+#pulseaudio.muted { color: alpha(@bright, 0.85); }
 #battery.warning:not(.charging) { background: @yellow; }
-/* Crítica: late entre crema y amarillo (cambia el color, no la opacidad, para que no se
- * transparente el segmento de debajo) */
+/* Crítica: late entre crema y amarillo, con el texto oscuro (legible sobre los dos) */
 #battery.critical:not(.charging) {
     background: @bright;
-    color: @crimson;
+    color: @bg;
     animation: critica 0.9s ease-in-out infinite alternate;
 }
 @keyframes critica {
@@ -136,7 +143,9 @@ window#waybar.empty #workspaces { border-radius: 14px; }
 #custom-silencio.activo { background: @yellow; color: @bg; }
 
 /* ── Música ────────────────────────────────────── */
-#mpris {
+/* Solo con clase de estado: con un reproductor detenido waybar deja la etiqueta vacía a la
+ * vista y quedaría una pastilla hueca */
+#mpris.playing, #mpris.paused {
     background: alpha(@bg, 0.94);
     color: @fg;
     border-radius: 14px;

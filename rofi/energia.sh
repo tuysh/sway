@@ -14,9 +14,10 @@ salir='󰍃  Cerrar sesión'
 reiniciar='󰜉  Reiniciar'
 apagar='󰐥  Apagar'
 
-encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/')" || true
+# Tiempo encendido, solo las dos unidades mayores para que quepa en una línea
+encendido="$(uptime -p 2>/dev/null | sed 's/^up //; s/ minutes\?/ min/; s/ hours\?/ h/; s/ days\?/ d/; s/ weeks\?/ sem/' | cut -d, -f1,2)" || true
 
-tema='window { width: 380px; }
+tema='window { width: 420px; }
       estandarte { enabled: false; } textbox-ayuda { enabled: false; }
       listview { lines: 5; }
       element { padding: 10px 14px; }
@@ -26,7 +27,7 @@ tema='window { width: 380px; }
       textbox-uptime { expand: true; vertical-align: 0.5; text-color: #a89984; content: "♪ encendido hace '"${encendido:-un rato}"'"; }
       mode-switcher { enabled: false; }'
 
-tema_confirmar='window { width: 380px; } listview { lines: 2; } mode-switcher { enabled: false; }
+tema_confirmar='window { width: 420px; } listview { lines: 2; } mode-switcher { enabled: false; }
                 estandarte { enabled: false; } textbox-ayuda { enabled: false; }
                 element { padding: 10px 14px; } element-icon { enabled: false; }
                 element-text { font: "JetBrainsMono Nerd Font Bold 12"; }
