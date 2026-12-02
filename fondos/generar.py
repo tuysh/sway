@@ -24,6 +24,8 @@ K = H / 1080  # todo se dibuja para 1080 px de alto y se escala
 FONDO, FONDO_VISTA = (29, 32, 33), (40, 40, 40)
 CARMESI, ROSA, RUBOR, VINO = (232, 74, 111), (244, 112, 142), (242, 166, 200), (169, 47, 80)
 CREMA, ATENUADO = (251, 241, 199), (168, 153, 132)
+# Centro del retrato en la pantalla de inicio (fracción del ancho y del alto): ver login()
+LOGIN_CENTRO = (0.5, 0.47)
 
 
 def fuente(patron, tam):
@@ -156,49 +158,88 @@ def firma(img, alinear="izquierda"):
 def login():
     """Inicio de sesión: la partitura en blanco, antes de que empiece la canción.
 
-    Dos pentagramas rectos, arriba y abajo de la tarjeta central, con clave de sol, el compás
-    «04/01» y compases vacíos con su silencio. El aura va al revés que en el escritorio
-    (carmesí abajo a la izquierda) para que se note el cambio al entrar.
+    Un solo pentagrama cruza la pantalla a la altura del retrato (clave de sol, compás «04/01»
+    y compases en silencio) y se desvanece al llegar al centro: ahí va el retrato de quien
+    entra, que queda sobre el pentagrama como la primera nota. Alrededor, ondas concéntricas
+    muy tenues. El aura va al revés que en el escritorio (carmesí abajo a la izquierda) para
+    que se note el cambio al entrar.
+
+    El centro (LOGIN_CENTRO) tiene que coincidir con el del retrato en sddm/teto/Main.qml.
     """
+    cx, cy = W * LOGIN_CENTRO[0], H * LOGIN_CENTRO[1]
     img = Image.new("RGB", (W, H), FONDO).convert("RGBA")
-    img = Image.alpha_composite(img, aura(W * 0.5, H * 0.5, H * 1.3, FONDO_VISTA, 0.9))
+    img = Image.alpha_composite(img, aura(cx, cy, H * 1.3, FONDO_VISTA, 0.9))
     img = Image.alpha_composite(img, aura(0, H, H * 1.05, CARMESI, 0.40))
     img = Image.alpha_composite(img, aura(W, 0, H * 0.8, RUBOR, 0.13))
+    # un foco cálido detrás del retrato
+    img = Image.alpha_composite(img, aura(cx, cy, H * 0.42, CARMESI, 0.16))
 
     capa = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(capa)
-    sep = 16 * K
-    clave = fuente_con("\U0001D11E", 150)
-    cifras = fuente("Noto Serif CJK JP:bold", 36)
-    for centro in (H * 0.25, H * 0.75):
-        arriba = centro - 2 * sep
-        # las cinco líneas, de carmesí a rubor y desvanecidas en los extremos
-        for i in range(5):
-            y = arriba + i * sep
-            for x in range(0, W, 6):
-                t = x / W
-                col = tuple(int(CARMESI[c] + (RUBOR[c] - CARMESI[c]) * t) for c in range(3))
-                alfa = int(120 * (0.30 + 0.70 * math.sin(math.pi * t)))
-                d.line([(x, y), (x + 6, y)], fill=col + (alfa,), width=max(1, int(2 * K)))
-        # clave de sol (o una nota, si no hay ninguna fuente con ese símbolo)
-        if clave:
-            d.text((150 * K, centro + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
-        else:
-            d.text((150 * K, centro + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 110),
-                   fill=CARMESI + (215,), anchor="ms")
-        # compás 04/01: el 1 de abril
-        d.text((262 * K, centro - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
-        d.text((262 * K, centro + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
-        # barras de compás y un silencio de redonda en cada compás vacío
-        barras = [int(W * f) for f in (0.34, 0.56, 0.78)]
-        for x in barras:
-            d.line([(x, arriba), (x, arriba + 4 * sep)], fill=RUBOR + (70,), width=max(1, int(2 * K)))
-        centros = [(a + b) / 2 for a, b in zip([330 * K] + barras, barras + [W - 40 * K])]
-        for x in centros:
-            d.rectangle([x - 15 * K, arriba + sep, x + 15 * K, arriba + sep * 1.5], fill=ATENUADO + (130,))
+
+    # ondas: el sonido que todavía no ha salido
+    for n, radio in enumerate(range(300, 1500, 110)):
+        alfa = int(30 * (1 - n / 11) ** 1.6)
+        r = radio * K
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=RUBOR + (alfa,), width=max(1, int(1.5 * K)))
+
+    # el pentagrama: cinco líneas de carmesí a rubor, desvanecidas en los bordes de la
+    # pantalla y abiertas en el centro para dejar sitio al retrato
+    sep = 22 * K
+    arriba = cy - 2 * sep
+    hueco, rampa = 250 * K, 170 * K
+
+    def presencia(x):
+        lejos = min(1.0, max(0.0, (abs(x - cx) - hueco) / rampa))
+        return lejos * (0.30 + 0.70 * math.sin(math.pi * min(max(x / W, 0), 1)))
+
+    for i in range(5):
+        y = arriba + i * sep
+        for x in range(0, W, 4):
+            t = x / W
+            col = tuple(int(CARMESI[c] + (RUBOR[c] - CARMESI[c]) * t) for c in range(3))
+            alfa = int(125 * presencia(x))
+            if alfa:
+                d.line([(x, y), (x + 4, y)], fill=col + (alfa,), width=max(1, int(2 * K)))
+
+    # clave de sol (o una nota, si no hay ninguna fuente con ese símbolo) y compás 04/01
+    clave = fuente_con("\U0001D11E", 205)
+    cifras = fuente("Noto Serif CJK JP:bold", 48)
+    if clave:
+        d.text((150 * K, cy + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
+    else:
+        d.text((150 * K, cy + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 150),
+               fill=CARMESI + (215,), anchor="ms")
+    d.text((296 * K, cy - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
+    d.text((296 * K, cy + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
+
+    # barras de compás, doble barra final y un silencio de redonda en los compases de los lados
+    barras = [W * 0.26, W * 0.74]
+    for x in barras:
+        d.line([(x, arriba), (x, arriba + 4 * sep)], fill=RUBOR + (int(80 * presencia(x)),),
+               width=max(1, int(2 * K)))
+    fin = W - 64 * K
+    d.line([(fin - 12 * K, arriba), (fin - 12 * K, arriba + 4 * sep)], fill=RUBOR + (60,), width=max(1, int(2 * K)))
+    d.rectangle([fin - 4 * K, arriba, fin + 3 * K, arriba + 4 * sep], fill=RUBOR + (60,))
+    for x in ((370 * K + barras[0]) / 2, (barras[1] + fin) / 2):
+        d.rectangle([x - 20 * K, arriba + sep, x + 20 * K, arriba + sep * 1.5], fill=ATENUADO + (130,))
+
     brillo = capa.filter(ImageFilter.GaussianBlur(6 * K))
     img = Image.alpha_composite(Image.alpha_composite(img, brillo), capa)
-    return firma(img, "derecha")
+
+    # viñeta: los bordes un poco más oscuros, para que la mirada se quede en el centro
+    sombra = Image.new("L", (W // 8, H // 8))
+    px = sombra.load()
+    for y in range(H // 8):
+        for x in range(W // 8):
+            dist = math.hypot((x * 8 - cx) / (W * 0.62), (y * 8 - cy) / (H * 0.78))
+            px[x, y] = int(120 * min(1.0, max(0.0, dist - 0.55) / 0.75) ** 1.5)
+    negro = Image.new("RGBA", (W, H), (10, 11, 12, 0))
+    negro.putalpha(sombra.resize((W, H), Image.BICUBIC))
+    img = Image.alpha_composite(img, negro)
+    # Sin firma: el fondo se recorta según la proporción de la pantalla y la esquina se
+    # perdería. La escribe el tema (sddm/teto/Main.qml), abajo a la derecha
+    return img
 
 
 def bloqueo():

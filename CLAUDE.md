@@ -23,7 +23,7 @@ swaymsg reload              # recargar tras editar un archivo ya enlazado (tambi
 sway -C                     # valida la sintaxis de la config (no detecta todo, ver «Verificación»)
 scripts/swayfx.sh           # instala SwayFX; pide sudo y reinicio, así que lo ejecuta el usuario
 scripts/zsh.sh              # zsh + oh-my-zsh; desde una terminal instala el paquete y hace chsh
-scripts/login.sh            # tema de SDDM (inicio de sesión); pide sudo, lo ejecuta el usuario
+scripts/login.sh [foto]     # tema de SDDM (inicio de sesión) y foto de perfil; pide sudo, lo ejecuta el usuario
 python3 iconos/generar.py   # regenera los SVG del tema de iconos Teto
 python3 fondos/generar.py   # regenera los fondos (necesita Pillow y Noto Sans/Serif CJK JP)
 ```
@@ -53,7 +53,7 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
 | `scripts/bloquear.sh`, `scripts/notificaciones.sh`, `scripts/emergentes.py` | `~/.config/sway/` (los llaman los atajos y `45-flotantes.conf`) |
 | `thunar/ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
-| `sddm/teto/` (copia, con `scripts/login.sh`) | `/usr/local/share/sddm/themes/teto` |
+| `sddm/teto/` (copia, con `scripts/login.sh`) | `/usr/local/share/sddm/themes/teto` (y la foto de perfil en `/usr/local/share/sddm/faces/`) |
 
 `enlazar` (en `install.sh`) respalda como `.bak.<fecha>` cualquier archivo normal que encuentre
 en el destino antes de poner el enlace. Dos cosas no son enlaces porque el archivo también guarda
@@ -112,7 +112,10 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
   `~/.local/share/backgrounds/teto.png` en `40-apariencia.conf`) y `teto-bloqueo.png` (vinilo en
   pausa; `swaylock/config`). El vinilo va centrado porque el anillo de swaylock (radio 96) cae en
   su etiqueta (radio 142): si cambia `indicator-radius`, revisa `bloqueo()` en
-  `fondos/generar.py`. Los pentagramas del login quedan arriba y abajo de la tarjeta central.
+  `fondos/generar.py`. El pentagrama del login se abre en `LOGIN_CENTRO` (0.5, 0.47), que es
+  donde `sddm/teto/Main.qml` pone el retrato (`cx`, `cy`: el 0.47 se repite allí); el fondo del
+  login no lleva firma porque SDDM lo recorta según la proporción de la pantalla: la escribe el
+  tema.
 - **Radios:** ventanas 12 px (`corner_radius`), rofi 16 px, notificaciones 14 px. Los
   `layer_effects` de `50-swayfx.conf` repiten el radio de cada capa para que el desenfoque y la
   sombra no asomen por las esquinas.
@@ -292,22 +295,57 @@ cualquier SVG que no escriba él.
 
 Fedora Sway arranca con SDDM, cuyo greeter (Qt 6) corre sobre un sway propio
 (`/etc/sway/sddm-greeter.config`). El tema es `sddm/teto/Main.qml`, QML con solo `QtQuick` básico
-(sin Controls ni efectos, para que sirva igual en Qt 5.15 y Qt 6). `scripts/login.sh` lo copia a
-`/usr/local/share/sddm/themes/teto` (`/usr` es de solo lectura) junto con `fondos/teto-login.png` y la
-fuente —el usuario `sddm` no ve `~/.local/share/fonts`, por eso el QML la carga con `FontLoader`—
-y escribe `/etc/sddm.conf.d/10-teto.conf` con `ThemeDir` y `Current`. Tras editar el QML hay que
+(sin Controls ni efectos, para que sirva igual en Qt 5.15 y Qt 6). `scripts/login.sh [foto]` lo
+copia a `/usr/local/share/sddm/themes/teto` (`/usr` es de solo lectura) junto con
+`fondos/teto-login.png` y tres pesos de la fuente (Bold, ExtraBold, Medium) —el usuario `sddm` no
+ve `~/.local/share/fonts`, por eso el QML los carga con `FontLoader`— y escribe
+`/etc/sddm.conf.d/10-teto.conf` con `ThemeDir`, `Current` y `FacesDir`. Tras editar el QML hay que
 volver a ejecutar `scripts/login.sh`: aquí se copia, no se enlaza.
 
-La lista de usuarios sale de `userModel`, que rellena SDDM con las cuentas normales del equipo
-(campos `name`, `realName`, `icon`, `homeDir`); el tema no decide quién aparece: eso se ajusta en
-`/etc/sddm.conf.d/` (`[Users] HideUsers=`, `MinimumUid=`, `MaximumUid=`). Quien no tiene foto
-recibe de SDDM un retrato genérico (`…/faces/.face.icon`), que el tema cambia por la inicial; una
-foto propia va en `~/.face.icon`. QtQuick básico no recorta en círculo: la foto va en una caja con
-`clip` y un aro del color de la tarjeta le tapa las esquinas.
+El diseño es «la partitura en blanco»: el retrato va en el hueco del pentagrama del fondo, con
+el reloj arriba, y nombre y contraseña debajo. Todo se mide en `u` (1 en 1920×1080) y cuelga de
+`cx`/`cy`, el centro del retrato, calculado sobre el fondo ya recortado. Piezas: `reloj` (Canvas:
+texto con degradado y resplandor), `escenario` (ecualizador de 72 barras, `anillo` del compás,
+cuentas vecinas y retrato), `rotulo`, `campos` y las cuatro esquinas. `raiz.energia` sube con cada
+tecla y mueve el ecualizador; un `Timer` de 100 ms lo anima junto con el anillo. La contraseña
+es un `TextInput` invisible: lo que se ve son notas cuya altura sale de su posición (lista fija
+`alturas`), nunca de la letra tecleada.
 
-Para verlo sin cerrar sesión: `sddm-greeter-qt6 --test-mode --theme <carpeta>` (sin sesiones ni
-botones de energía) o `qml6 sddm/probar.qml`, un arnés que simula los objetos de SDDM (`sddm`,
-`userModel`, `sessionModel`, `keyboard`, `config`) y deja ver todos los estados.
+**Foto de perfil.** SDDM busca `<FacesDir>/<usuario>.face.icon`, luego `~/.face.icon` y luego
+`/var/lib/AccountsService/icons/<usuario>`, pero el greeter corre como el usuario `sddm` y no
+puede leer las carpetas personales (modo 700): por eso `scripts/login.sh` copia la foto (el
+argumento, o `~/.face.icon` / `~/.face`) a `/usr/local/share/sddm/faces/` y apunta `FacesDir`
+ahí. Quien no tiene foto recibe de SDDM un retrato genérico (`…/faces/.face.icon`), que el tema
+cambia por la inicial. La lista de usuarios sale de `userModel` (campos `name`, `realName`,
+`icon`, `homeDir`); el tema no decide quién aparece: eso se ajusta en `/etc/sddm.conf.d/`
+(`[Users] HideUsers=`, `MinimumUid=`, `MaximumUid=`), y con más de 7 cuentas SDDM deja de dar
+fotos (`DisableAvatarsThreshold`).
+
+Cosas que ya costaron:
+
+- **El retrato redondo son tiras.** QtQuick básico solo recorta en rectángulo. Un `Canvas` con
+  `clip()` recorta en círculo, pero carga la imagen por su cuenta: ignora `autoTransform` (las
+  fotos de teléfono salen tumbadas) y `sourceSize`, aunque se le pase un elemento `Image`. Por
+  eso `Retrato` apila tiras de 1 px (un `Item` con `clip` y dentro la `Image`, todas con la
+  misma fuente: se decodifica una vez) y un aro encima tapa el escalón del borde. Las
+  posiciones van redondeadas a píxeles enteros.
+- **Context2D cambia entre Qt 5 y Qt 6:** el peso de `ctx.font` va de 0 a 99 en Qt 5 y de 1 a
+  1000 en Qt 6; un número fuera de rango deja la letra por defecto (el reloj salía diminuto).
+  Se usa la palabra `bold`.
+- `userModel` y `sessionModel` no se pueden indexar desde QML: un `Repeater` invisible crea un
+  elemento por fila y se lee con `itemAt(i)`.
+- «♪» no está en JetBrains Mono Nerd Font (saldría de otra fuente, si la hay): se usa el glifo
+  de nota de Nerd Font. Los glifos van como UTF-8 literal, igual que en waybar.
+- En pantallas que no son 16:9 el fondo se recorta (`PreserveAspectCrop`): nada del fondo
+  puede depender de las esquinas, y `cy` se calcula con el recorte.
+
+Para verlo sin cerrar sesión: `sddm-greeter-qt6 --test-mode --theme <carpeta>` (usuarios
+reales, pero sin sesiones, sin nombre de equipo ni botones de energía) o `qml6 sddm/probar.qml`,
+un arnés que simula los objetos de SDDM (`sddm`, `userModel`, `sessionModel`, `keyboard`,
+`config`) y deja ver todos los estados: la contraseña `teto` «acierta» y cualquier otra falla. En
+un contenedor: `Xvfb` + `QT_QPA_PLATFORM=xcb`, teclas con `xdotool` y captura con `import
+-window root`; las animaciones van lentas ahí, hay que esperar unos 6 s antes de capturar. No
+hagas clic en los orbes de energía al probar con SDDM de verdad.
 
 ### Bloqueo, avisos y notificaciones
 
