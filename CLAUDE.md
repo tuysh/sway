@@ -161,15 +161,25 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   red, batería), más `mpris`, `custom/silencio` y `custom/energia`. Los demás diseños conservan
   la estructura anterior.
 - En `cinta` los segmentos parecen montar unos sobre otros, pero **ninguno dibuja fuera de su
-  caja**. La caja de cada segmento empieza con una franja de 24 px del color del segmento
-  anterior; encima va la etiqueta, separada 10 px del borde (`margin-left`, que en la etiqueta
-  sí funciona) y con el borde izquierdo redondeado. En esos 10 px cae su sombra, una
-  `box-shadow` exterior que sigue la curva y se desvanece. La franja la pinta la caja de
+  caja**. La caja de cada segmento empieza con una franja de 32 px del color del segmento
+  anterior; encima va la etiqueta, separada 18 px del borde (`margin-left`, que en la etiqueta
+  sí funciona) y con el borde izquierdo redondeado. En esos 18 px cae su sombra, una
+  `box-shadow` exterior que sigue la curva y se desvanece. Son 18 porque la sombra
+  (`-8px 0 6px -4px`) alcanza eso: con 10 px, su cola caía en la caja del vecino y se
+  borraba cuando este se repintaba solo (pasar el cursor por la insignia, cambiar el volumen),
+  dejando un escalón recto; si cambia la sombra, cambia también la separación. La franja la
+  pinta la caja de
   eventos del módulo (`#cinta > *`, `#reloj > *:last-child`), la caja `#window` para el título,
   y el fondo del grupo `#pista` para la unión insignia → espacios (`sway/workspaces` no tiene
   caja propia): esa franja de `#pista` tiene que acabar donde los espacios ya son opacos
   (ahora 90 px); si es más larga, con un solo espacio y sin ventanas asoma por las esquinas
-  derechas de la píldora. **No vuelvas a `margin-left` negativo**: waybar repinta caja a caja, y lo que
+  derechas de la píldora. Y va como bloque de color (`image(@blush)` con `background-size` y
+  `background-position`), **no como degradado con más de dos paradas duras**
+  (`transparent 30px, @blush 30px, @blush 90px, transparent 90px`): GTK calcula cada parada
+  sumando sobre la anterior y, con ciertos anchos del grupo (3 o 9 espacios, algunos títulos),
+  el redondeo las desordena y el color rellena el grupo entero. Las franjas de dos paradas
+  (`@bg 32px, transparent 32px`) no tienen ese problema.
+  **No vuelvas a `margin-left` negativo**: waybar repinta caja a caja, y lo que
   un módulo dibuja sobre la caja del vecino se pierde o parpadea (al cambiar de escritorio
   asomaba la insignia rosa bajo los espacios; al silenciar el volumen desaparecía el borde
   redondeado de la red; al bajar la batería quedaba una franja del color viejo). El margen de
@@ -193,8 +203,10 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
 - Para probar la barra: los fallos de transparencia no se ven sobre el fondo oscuro, usa
   `swaymsg 'output * bg #d5c4a1 solid_color'`; los de repintado solo salen **después de un
   cambio**, no en la primera captura: cambia de escritorio y captura varios fotogramas seguidos,
-  y silencia/sube el volumen antes de capturar la cinta de estado. Prueba también el arranque:
-  un solo espacio y ninguna ventana.
+  y silencia/sube el volumen antes de capturar la cinta de estado. Prueba también el arranque
+  (un solo espacio y ninguna ventana) y varios anchos del grupo de la izquierda: 3 y 9
+  espacios con el actual vacío. Para saber si un fondo asoma, compara la captura con otra
+  hecha con ese fondo quitado: solo deben cambiar las uniones.
 - Opciones de `cinta.jsonc` que ya fallaron: en `rewrite` (std::regex sobre bytes) las rayas
   «—» y «–» no pueden ir en una clase `[—–-]`, van como alternativas `(—|–|-)`; en `mpris`,
   `dynamic-len` sin `title-len` no recorta el título, lo descarta entero; `backlight` y
@@ -347,6 +359,15 @@ Cosas que ya costaron:
 - **Context2D cambia entre Qt 5 y Qt 6:** el peso de `ctx.font` va de 0 a 99 en Qt 5 y de 1 a
   1000 en Qt 6; un número fuera de rango deja la letra por defecto (el reloj salía diminuto).
   Se usa la palabra `bold`.
+- **El cursor de la contraseña se fuerza al final, salvo con texto seleccionado.** Lo que se ve
+  es el cursor tras la última nota, así que el de verdad no puede quedar en medio (Inicio,
+  flechas). Pero Qt borra con Ctrl+Retroceso seleccionando primero: si se devuelve el cursor
+  en ese instante la selección se deshace y no se borra nada (se enviaría la contraseña vieja
+  más la nueva). Por eso `alFinal()` mira `selectedText` y se llama también desde
+  `onSelectedTextChanged`.
+- **La foto se carga con `asynchronous: true`** (una de 12 MP tarda décimas de segundo en
+  decodificarse y en el hilo de la interfaz es pantalla en negro al arrancar); mientras carga
+  no se enseña la inicial. El fondo sí es síncrono: sin él no hay nada que enseñar.
 - `userModel` y `sessionModel` no se pueden indexar desde QML: un `Repeater` invisible crea un
   elemento por fila y se lee con `itemAt(i)`.
 - «♪» no está en JetBrains Mono Nerd Font (saldría de otra fuente, si la hay): se usa el glifo

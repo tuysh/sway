@@ -228,21 +228,25 @@ Rectangle {
         // alto de cada tira: 1 px, o 2 en pantallas grandes (el aro, más ancho, tapa el escalón)
         readonly property int paso: lado > 200 ? 2 : 1
 
-        // Solo sirve para saber si la foto carga
+        // Solo sirve para saber si la foto carga. Se decodifica en otro hilo (una foto de
+        // teléfono de 12 MP tarda décimas de segundo, y en el de la interfaz sería pantalla en
+        // negro al arrancar y un tirón al cambiar de cuenta); las tiras la toman ya de la caché
         Image {
             id: medidor
             source: retrato.origen
             sourceSize: retrato.carga
             autoTransform: true
             fillMode: Image.PreserveAspectCrop
-            asynchronous: false
+            asynchronous: true
             visible: false
         }
 
+        // La inicial, para quien no tiene foto (mientras la foto carga no se enseña: sería
+        // un destello de otro color justo antes del retrato)
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            visible: !retrato.conFoto
+            visible: !retrato.conFoto && medidor.status !== Image.Loading
             gradient: Degradado {}
             Text {
                 anchors.centerIn: parent
@@ -284,13 +288,16 @@ Rectangle {
                         sourceSize: retrato.carga
                         autoTransform: true
                         fillMode: Image.PreserveAspectCrop
-                        asynchronous: false
+                        asynchronous: true
                     }
                 }
             }
         }
+        // En el mismo origen que las tiras (no centrado: `lado` puede tener decimales y el
+        // centrado lo dejaría medio píxel corrido, con rendijas entre la foto y el aro)
         Rectangle {
-            anchors.centerIn: parent
+            x: 0
+            y: 0
             width: retrato.filas
             height: width
             radius: width / 2
@@ -816,8 +823,15 @@ Rectangle {
                 Keys.onRightPressed: if (clave.text.length === 0) raiz.cambiarUsuario(1)
                 Keys.onEscapePressed: clave.text = ""
                 // El cursor de verdad, siempre al final: el que se ve está tras la última nota,
-                // y si Inicio o una flecha lo movieran se escribiría en medio sin notarlo
-                onCursorPositionChanged: if (cursorPosition !== text.length) cursorPosition = text.length
+                // y si Inicio o una flecha lo movieran se escribiría en medio sin notarlo. Con
+                // texto seleccionado no se toca: Ctrl+Retroceso borra seleccionando primero, y
+                // devolver el cursor en ese instante desharía la selección sin borrar nada
+                function alFinal() {
+                    if (selectedText.length === 0 && cursorPosition !== text.length)
+                        cursorPosition = text.length
+                }
+                onCursorPositionChanged: alFinal()
+                onSelectedTextChanged: alFinal()
                 Keys.onReturnPressed: raiz.entrar()
                 Keys.onEnterPressed: raiz.entrar()
             }
