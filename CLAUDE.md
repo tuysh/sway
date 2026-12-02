@@ -164,6 +164,14 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   `#window label` lleva el fondo redondeado. El grupo `#cinta` tiene `padding-left: 14px` para
   compensar el margen del primer segmento visible, sea cual sea (sin pantalla integrada no hay
   `backlight`; sin adaptador, `bluetooth` se oculta).
+- Dos reglas del solapado, por defectos que ya salieron: (1) todo segmento que queda debajo de
+  otro es **opaco** (`@bg`, no `alpha(@bg, 0.94)`), o el de abajo se transparenta en la franja
+  de 14 px (la insignia rosa a través de los espacios); (2) la sombra entre segmentos es
+  **interior** (`inset`) y la lleva el segmento de debajo en su cola: una sombra exterior asoma
+  por las esquinas redondeadas del último segmento (hora, batería) y con el desenfoque de
+  SwayFX se ve como un fondo oscuro. Los fallos de transparencia no se ven sobre el fondo
+  oscuro: pruébalos con `swaymsg 'output * bg #d5c4a1 solid_color'`. El margen de CSS no sirve
+  en la caja de eventos de un módulo (GTK3 lo ignora), solo en la etiqueta o en `#workspaces`.
 - waybar solo repinta la caja de cada módulo: un segmento que **cambia de fondo** (batería en
   aviso o crítica) no puede montar sobre el vecino, o la franja solapada se queda con el color
   viejo. La batería usa el mismo truco que el título: `#cinta > *:last-child` continúa el color

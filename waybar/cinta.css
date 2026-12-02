@@ -1,6 +1,6 @@
 /* cinta — toda la barra hecha de segmentos solapados.
- * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado y le deja
- * una sombra, así que la cinta siempre «avanza» hacia la derecha:
+ * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado, así que la
+ * cinta siempre «avanza» hacia la derecha:
  *   izquierda  insignia テト → espacios → ventana activa
  *   centro     fecha → hora
  *   derecha    brillo → Bluetooth → volumen → red → batería, del vino profundo al rubor
@@ -13,17 +13,33 @@
 @define-color paso3 @wine;
 @define-color paso4 @crimson;
 
+/* Dos reglas que evitan defectos que ya salieron:
+ *  · Todo segmento que queda debajo de otro es OPACO. Uno translúcido deja ver el de abajo
+ *    (la insignia rosa a través de la cinta de espacios).
+ *  · La sombra entre segmentos es INTERIOR y la lleva el de debajo, en su cola. Una sombra
+ *    exterior asoma por las esquinas redondeadas del último segmento (hora, batería) y, con el
+ *    desenfoque de SwayFX, se ve como un fondo oscuro donde debería haber transparencia. */
+@define-color sombra alpha(black, 0.42);
+
 /* ── Forma común de los segmentos ──────────────── */
 #workspaces,
 #clock,
 #backlight, #bluetooth, #pulseaudio, #network, #battery {
     border-radius: 14px 0 0 14px;
     margin-left: -14px;
-    box-shadow: -5px 0 6px -3px alpha(black, 0.45);
     font-weight: 700;
 }
 #backlight, #bluetooth, #pulseaudio, #network, #battery, #clock {
     padding: 0 28px 0 16px;
+}
+/* Cola de 14 px tapada por el siguiente, con la sombra justo antes de ella */
+#custom-teto, #clock.fecha, #backlight, #bluetooth, #pulseaudio {
+    box-shadow: inset -24px 0 8px -8px @sombra;
+}
+/* Estos dos no tienen cola (el siguiente no monta sobre ellos, ver más abajo):
+ * la sombra va pegada a su borde derecho */
+#workspaces, #network {
+    box-shadow: inset -10px 0 8px -8px @sombra;
 }
 
 /* ── Izquierda: insignia → espacios → ventana ──── */
@@ -33,18 +49,18 @@
 }
 #custom-teto:hover { padding: 0 28px 0 20px; }
 #workspaces {
-    background: alpha(@bg, 0.94);
+    background: @bg;
     border: none;
-    padding: 0 8px;
+    padding: 0 12px 0 8px;
 }
 /* El título no puede usar el margen negativo (waybar lo mete en una caja que lo recortaría):
- * la caja continúa el color de los espacios y la etiqueta redondeada va encima */
+ * la caja continúa los espacios (con su sombra) y la etiqueta redondeada va encima */
 #window {
-    background: alpha(@bg, 0.94);
+    background: mix(@bg, black, 0.42);
     border-radius: 0 14px 14px 0;
 }
 #window label {
-    background: alpha(@crimson, 0.20);
+    background: mix(@bg, @crimson, 0.20);
     color: @fg;
     border-radius: 14px;
     padding: 0 18px 0 16px;
@@ -55,16 +71,15 @@ window#waybar.empty #window, window#waybar.empty #window label {
     background: transparent;
     padding: 0;
 }
-window#waybar.empty #workspaces { border-radius: 14px; }
+window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-shadow: none; }
 
 /* ── Centro: fecha oscura → hora en degradado ──── */
 #clock.fecha {
-    background: alpha(@bg, 0.94);
+    background: @bg;
     color: @fg;
     font-size: 13px;
     font-weight: 600;
     margin-left: 0;
-    box-shadow: none;
 }
 #clock {
     background: linear-gradient(to right, @crimson, @rose 70%, @blush);
@@ -90,14 +105,11 @@ window#waybar.empty #workspaces { border-radius: 14px; }
     padding-right: 16px;
     border-radius: 14px;
 }
-/* El primer segmento visible no tiene nada debajo: sin sombra (cada módulo va dentro de
- * una caja de eventos, por eso el segmento es el hijo del hijo) */
-#cinta > *:first-child > * { box-shadow: none; }
-
 /* La batería cambia de fondo (aviso, crítica) y waybar solo repinta la caja de cada módulo:
  * lo que montase sobre la red se quedaría con el color viejo. Por eso no monta: su caja
- * continúa el color de la red en los primeros 14 px y el segmento redondeado va encima */
-#cinta > *:last-child { background: linear-gradient(to right, @paso4 14px, transparent 14px); }
+ * continúa el color de la red (con su sombra) en los primeros 14 px y el segmento
+ * redondeado va encima */
+#cinta > *:last-child { background: linear-gradient(to right, mix(@paso4, black, 0.42) 14px, transparent 14px); }
 #battery { margin-left: 0; }
 #network { padding-right: 14px; }
 
