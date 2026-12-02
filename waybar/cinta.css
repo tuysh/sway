@@ -1,10 +1,19 @@
-/* cinta — toda la barra hecha de segmentos solapados.
- * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado, así que la
- * cinta siempre «avanza» hacia la derecha:
+/* cinta — toda la barra hecha de segmentos que parecen montar unos sobre otros:
  *   izquierda  insignia テト → espacios → ventana activa
  *   centro     fecha → hora
  *   derecha    brillo → Bluetooth → volumen → red → batería, del vino profundo al rubor
- * A los lados de la cinta de estado van dos orbes: la bandeja y la energía. */
+ * A los lados de la cinta de estado van dos orbes: la bandeja y la energía.
+ *
+ * CÓMO ESTÁ HECHO EL SOLAPADO (no volver a los márgenes negativos):
+ * ningún segmento dibuja fuera de su caja. Cada uno tiene el borde izquierdo redondeado, y lo
+ * que se ve bajo esas dos esquinas es el FONDO DE SU PROPIA CAJA, pintado con el color del
+ * segmento anterior. Con `margin-left` negativo un segmento invadía la caja del vecino, y
+ * waybar repinta caja a caja: al cambiar de escritorio asomaba la insignia rosa bajo los
+ * espacios, y al silenciar el volumen el borde redondeado de la red desaparecía.
+ * Por lo mismo, los colores de la cinta de estado van por POSICIÓN (contando desde el final)
+ * y no por módulo: la caja de un segmento no sabe qué módulo tiene a su izquierda, pero sí
+ * qué posición ocupa. La sombra entre segmentos es interior, en el borde derecho del de la
+ * izquierda: una exterior asomaría por las esquinas redondeadas del último. */
 @import "comun.css";
 
 /* Escala de la cinta de estado (los dos primeros pasos oscurecen el vino de la paleta) */
@@ -12,49 +21,41 @@
 @define-color paso2 #84243f;
 @define-color paso3 @wine;
 @define-color paso4 @crimson;
-
-/* Dos reglas que evitan defectos que ya salieron:
- *  · Todo segmento que queda debajo de otro es OPACO. Uno translúcido deja ver el de abajo
- *    (la insignia rosa a través de la cinta de espacios).
- *  · La sombra entre segmentos es INTERIOR y la lleva el de debajo, en su cola. Una sombra
- *    exterior asoma por las esquinas redondeadas del último segmento (hora, batería) y, con el
- *    desenfoque de SwayFX, se ve como un fondo oscuro donde debería haber transparencia. */
 @define-color sombra alpha(black, 0.42);
 
-/* ── Forma común de los segmentos ──────────────── */
-#workspaces,
-#clock,
-#backlight, #bluetooth, #pulseaudio, #network, #battery {
+/* ── Forma de los segmentos ────────────────────── */
+/* Con otro segmento a su derecha: redondeado a la izquierda, recto a la derecha, sombra dentro */
+#custom-teto, #workspaces, #clock.fecha,
+#cinta > * > label {
     border-radius: 14px 0 0 14px;
-    margin-left: -14px;
+    padding: 0 14px 0 16px;
+    box-shadow: inset -10px 0 8px -8px @sombra;
     font-weight: 700;
 }
-#backlight, #bluetooth, #pulseaudio, #network, #battery, #clock {
-    padding: 0 28px 0 16px;
-}
-/* Cola de 14 px tapada por el siguiente, con la sombra justo antes de ella */
-#custom-teto, #clock.fecha, #backlight, #bluetooth, #pulseaudio {
-    box-shadow: inset -24px 0 8px -8px @sombra;
-}
-/* Estos dos no tienen cola (el siguiente no monta sobre ellos, ver más abajo):
- * la sombra va pegada a su borde derecho */
-#workspaces, #network {
-    box-shadow: inset -10px 0 8px -8px @sombra;
+/* Último de su cinta: redondeado entero y sin sombra */
+#clock,
+#cinta > *:last-child > label {
+    border-radius: 14px;
+    padding: 0 16px;
+    box-shadow: none;
+    font-weight: 700;
 }
 
 /* ── Izquierda: insignia → espacios → ventana ──── */
-#custom-teto {
-    border-radius: 14px 0 0 14px;
-    padding: 0 28px 0 16px;
+/* Bajo las esquinas de los espacios se ve el fondo del grupo: una franja con el rosa de la
+ * insignia (ya sombreado), solo en la zona donde se juntan los dos */
+#pista {
+    background: linear-gradient(to right, transparent 30px,
+                                mix(@rose, black, 0.36) 30px, mix(@rose, black, 0.36) 120px,
+                                transparent 120px);
 }
-#custom-teto:hover { padding: 0 28px 0 20px; }
+#custom-teto:hover { padding: 0 14px 0 20px; }
 #workspaces {
     background: @bg;
     border: none;
     padding: 0 12px 0 8px;
 }
-/* El título no puede usar el margen negativo (waybar lo mete en una caja que lo recortaría):
- * la caja continúa los espacios (con su sombra) y la etiqueta redondeada va encima */
+/* El título: la caja continúa los espacios (con su sombra) y la etiqueta redondeada va encima */
 #window {
     background: mix(@bg, black, 0.42);
     border-radius: 0 14px 14px 0;
@@ -79,48 +80,43 @@ window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-s
     color: @fg;
     font-size: 13px;
     font-weight: 600;
-    margin-left: 0;
 }
 #clock {
     background: linear-gradient(to right, @crimson, @rose 70%, @blush);
     color: @bg;
     font-size: 14px;
     font-weight: 900;
-    padding-right: 18px;
-    border-radius: 14px;
+    padding: 0 18px 0 16px;
 }
-#clock.fecha { border-radius: 14px 0 0 14px; padding-right: 28px; }
+#clock.fecha { padding: 0 14px 0 16px; }
+/* La caja de la hora continúa la fecha */
+#reloj > *:last-child { background: linear-gradient(to right, mix(@bg, black, 0.42) 14px, transparent 14px); }
 
 /* ── Derecha: cinta de estado ──────────────────── */
-/* El hueco inicial compensa el margen negativo del primer segmento, sea cual sea
- * (sin pantalla integrada no hay brillo; sin adaptador no hay Bluetooth) */
-#cinta { padding-left: 14px; }
-#backlight  { background: @paso1; color: @bright; }
-#bluetooth  { background: @paso2; color: @bright; padding-right: 26px; }
-#pulseaudio { background: @paso3; color: @bright; }
-#network    { background: @paso4; color: @bg; }
-#battery {
-    background: linear-gradient(to right, @rose, @blush);
-    color: @bg;
-    padding-right: 16px;
-    border-radius: 14px;
-}
-/* La batería cambia de fondo (aviso, crítica) y waybar solo repinta la caja de cada módulo:
- * lo que montase sobre la red se quedaría con el color viejo. Por eso no monta: su caja
- * continúa el color de la red (con su sombra) en los primeros 14 px y el segmento
- * redondeado va encima */
+/* Colores por posición, contando desde el final: el último siempre es el rubor y hacia la
+ * izquierda se va oscureciendo. Si un equipo no tiene brillo o Bluetooth, la escala
+ * simplemente empieza un paso más tarde */
+#cinta > *:nth-last-child(5) > label { background: @paso1; color: @bright; }
+#cinta > *:nth-last-child(4) > label { background: @paso2; color: @bright; }
+#cinta > *:nth-last-child(3) > label { background: @paso3; color: @bright; }
+#cinta > *:nth-last-child(2) > label { background: @paso4; color: @bg; }
+#cinta > *:last-child > label { background: linear-gradient(to right, @rose, @blush); color: @bg; }
+/* Cajas: los primeros 14 px llevan el color (sombreado) del segmento anterior */
+#cinta > *:nth-last-child(4) { background: linear-gradient(to right, mix(@paso1, black, 0.42) 14px, transparent 14px); }
+#cinta > *:nth-last-child(3) { background: linear-gradient(to right, mix(@paso2, black, 0.42) 14px, transparent 14px); }
+#cinta > *:nth-last-child(2) { background: linear-gradient(to right, mix(@paso3, black, 0.42) 14px, transparent 14px); }
 #cinta > *:last-child { background: linear-gradient(to right, mix(@paso4, black, 0.42) 14px, transparent 14px); }
-#battery { margin-left: 0; }
-#network { padding-right: 14px; }
+/* El primero no tiene a nadie a su izquierda */
+#cinta > *:first-child { background: none; }
 
-/* Estados */
+/* Estados (con `#cinta` delante para ganar a las reglas por posición) */
 /* El icono ya cambia con el estado; la atenuación es suave para que el texto siga leyéndose */
-#bluetooth.off, #bluetooth.disabled { color: alpha(@bright, 0.7); }
-#bluetooth.connected { color: @blush; }
-#pulseaudio.muted { color: alpha(@bright, 0.85); }
-#battery.warning:not(.charging) { background: @yellow; }
+#cinta #bluetooth.off, #cinta #bluetooth.disabled { color: alpha(@bright, 0.7); }
+#cinta #bluetooth.connected { color: @blush; }
+#cinta #pulseaudio.muted { color: alpha(@bright, 0.85); }
+#cinta #battery.warning:not(.charging) { background: @yellow; }
 /* Crítica: late entre crema y amarillo, con el texto oscuro (legible sobre los dos) */
-#battery.critical:not(.charging) {
+#cinta #battery.critical:not(.charging) {
     background: @bright;
     color: @bg;
     animation: critica 0.9s ease-in-out infinite alternate;

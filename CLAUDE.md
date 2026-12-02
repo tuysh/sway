@@ -157,26 +157,29 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   solapados (izquierda: insignia → espacios → `sway/window`; derecha: brillo, Bluetooth, volumen,
   red, batería), más `mpris`, `custom/silencio` y `custom/energia`. Los demás diseños conservan
   la estructura anterior.
-- En `cinta` cada segmento monta sobre el anterior con `margin-left: -14px` y su borde izquierdo
-  redondeado. Eso funciona en módulos de etiqueta (`clock`, `battery`…) y en `sway/workspaces`,
-  pero **no en `sway/window`**: waybar lo mete en una caja con evento que recorta lo que se sale,
-  así que ahí la caja `#window` continúa el color del segmento anterior y la etiqueta
-  `#window label` lleva el fondo redondeado. El grupo `#cinta` tiene `padding-left: 14px` para
-  compensar el margen del primer segmento visible, sea cual sea (sin pantalla integrada no hay
-  `backlight`; sin adaptador, `bluetooth` se oculta).
-- Dos reglas del solapado, por defectos que ya salieron: (1) todo segmento que queda debajo de
-  otro es **opaco** (`@bg`, no `alpha(@bg, 0.94)`), o el de abajo se transparenta en la franja
-  de 14 px (la insignia rosa a través de los espacios); (2) la sombra entre segmentos es
-  **interior** (`inset`) y la lleva el segmento de debajo en su cola: una sombra exterior asoma
-  por las esquinas redondeadas del último segmento (hora, batería) y con el desenfoque de
-  SwayFX se ve como un fondo oscuro. Los fallos de transparencia no se ven sobre el fondo
-  oscuro: pruébalos con `swaymsg 'output * bg #d5c4a1 solid_color'`. El margen de CSS no sirve
-  en la caja de eventos de un módulo (GTK3 lo ignora), solo en la etiqueta o en `#workspaces`.
-- waybar solo repinta la caja de cada módulo: un segmento que **cambia de fondo** (batería en
-  aviso o crítica) no puede montar sobre el vecino, o la franja solapada se queda con el color
-  viejo. La batería usa el mismo truco que el título: `#cinta > *:last-child` continúa el color
-  de la red y `#battery` va sin margen negativo. Por lo mismo, los hijos directos de un grupo
-  son cajas de eventos: el módulo es `#grupo > * > *`.
+- En `cinta` los segmentos parecen montar unos sobre otros, pero **ninguno dibuja fuera de su
+  caja**. Cada segmento tiene el borde izquierdo redondeado y lo que se ve bajo esas dos
+  esquinas es el fondo de su propia caja, pintado con el color (sombreado) del segmento
+  anterior: la caja de eventos del módulo (`#cinta > *`, `#reloj > *:last-child`), la caja
+  `#window` para el título, y el fondo del grupo `#pista` para la unión insignia → espacios
+  (`sway/workspaces` no tiene caja propia). **No vuelvas a `margin-left` negativo**: waybar
+  repinta caja a caja, y lo que un módulo dibuja sobre la caja del vecino se pierde o parpadea
+  (al cambiar de escritorio asomaba la insignia rosa bajo los espacios; al silenciar el volumen
+  desaparecía el borde redondeado de la red; al bajar la batería quedaba una franja del color
+  viejo). El margen de CSS tampoco sirve en la caja de eventos (GTK3 lo ignora).
+- Por eso los colores de la cinta de estado van **por posición** (`:nth-last-child`, contando
+  desde la batería) y no por módulo: la caja de un segmento no sabe qué módulo tiene a la
+  izquierda, pero sí su posición. Si falta un módulo (sin brillo, sin Bluetooth, sin batería)
+  la escala se recoloca sola. Las reglas de estado llevan `#cinta` delante para ganar a las de
+  posición.
+- Otras dos reglas del solapado: todo fondo que queda bajo las esquinas de otro segmento es
+  **opaco**, y la sombra entre segmentos es **interior** (`inset`), en el borde derecho del de
+  la izquierda: una sombra exterior asoma por las esquinas redondeadas del último segmento y con
+  el desenfoque de SwayFX se ve como un fondo oscuro.
+- Para probar la barra: los fallos de transparencia no se ven sobre el fondo oscuro, usa
+  `swaymsg 'output * bg #d5c4a1 solid_color'`; los de repintado solo salen **después de un
+  cambio**, no en la primera captura: cambia de escritorio y captura varios fotogramas seguidos,
+  y silencia/sube el volumen antes de capturar la cinta de estado.
 - Opciones de `cinta.jsonc` que ya fallaron: en `rewrite` (std::regex sobre bytes) las rayas
   «—» y «–» no pueden ir en una clase `[—–-]`, van como alternativas `(—|–|-)`; en `mpris`,
   `dynamic-len` sin `title-len` no recorta el título, lo descarta entero; `backlight` y
