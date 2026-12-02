@@ -158,24 +158,33 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
   red, batería), más `mpris`, `custom/silencio` y `custom/energia`. Los demás diseños conservan
   la estructura anterior.
 - En `cinta` los segmentos parecen montar unos sobre otros, pero **ninguno dibuja fuera de su
-  caja**. Cada segmento tiene el borde izquierdo redondeado y lo que se ve bajo esas dos
-  esquinas es el fondo de su propia caja, pintado con el color (sombreado) del segmento
-  anterior: la caja de eventos del módulo (`#cinta > *`, `#reloj > *:last-child`), la caja
-  `#window` para el título, y el fondo del grupo `#pista` para la unión insignia → espacios
-  (`sway/workspaces` no tiene caja propia). **No vuelvas a `margin-left` negativo**: waybar
-  repinta caja a caja, y lo que un módulo dibuja sobre la caja del vecino se pierde o parpadea
-  (al cambiar de escritorio asomaba la insignia rosa bajo los espacios; al silenciar el volumen
-  desaparecía el borde redondeado de la red; al bajar la batería quedaba una franja del color
-  viejo). El margen de CSS tampoco sirve en la caja de eventos (GTK3 lo ignora).
+  caja**. La caja de cada segmento empieza con una franja de 24 px del color del segmento
+  anterior; encima va la etiqueta, separada 10 px del borde (`margin-left`, que en la etiqueta
+  sí funciona) y con el borde izquierdo redondeado. En esos 10 px cae su sombra, una
+  `box-shadow` exterior que sigue la curva y se desvanece. La franja la pinta la caja de
+  eventos del módulo (`#cinta > *`, `#reloj > *:last-child`), la caja `#window` para el título,
+  y el fondo del grupo `#pista` para la unión insignia → espacios (`sway/workspaces` no tiene
+  caja propia). **No vuelvas a `margin-left` negativo**: waybar repinta caja a caja, y lo que
+  un módulo dibuja sobre la caja del vecino se pierde o parpadea (al cambiar de escritorio
+  asomaba la insignia rosa bajo los espacios; al silenciar el volumen desaparecía el borde
+  redondeado de la red; al bajar la batería quedaba una franja del color viejo). El margen de
+  CSS no sirve en la caja de eventos (GTK3 lo ignora).
+- **La sombra la proyecta el segmento de la derecha**, nunca el de la izquierda: una sombra
+  `inset` en el borde derecho del vecino es una franja recta que no sigue la curva y deja un
+  corte entre los dos (el usuario lo vio como «una línea sólida»). Y el color de la franja es
+  el del vecino **sin oscurecer**: lo oscurece la sombra. Si el vecino acaba en degradado, hay
+  que hacer que acabe en un color liso (la insignia termina en rubor, y `#pista` sigue con él).
 - Por eso los colores de la cinta de estado van **por posición** (`:nth-last-child`, contando
   desde la batería) y no por módulo: la caja de un segmento no sabe qué módulo tiene a la
   izquierda, pero sí su posición. Si falta un módulo (sin brillo, sin Bluetooth, sin batería)
   la escala se recoloca sola. Las reglas de estado llevan `#cinta` delante para ganar a las de
   posición.
-- Otras dos reglas del solapado: todo fondo que queda bajo las esquinas de otro segmento es
-  **opaco**, y la sombra entre segmentos es **interior** (`inset`), en el borde derecho del de
-  la izquierda: una sombra exterior asoma por las esquinas redondeadas del último segmento y con
-  el desenfoque de SwayFX se ve como un fondo oscuro.
+- Todo fondo que queda bajo las esquinas de otro segmento es **opaco**. Y la sombra no puede
+  asomar por las esquinas redondeadas de la derecha (sobre el fondo transparente, con el
+  desenfoque de SwayFX, se ve como un fondo oscuro): en los segmentos redondeados enteros
+  (hora, batería, título, espacios sin ventanas) va más desplazada y contraída
+  (`-12px 0 6px -8px`). Compruébalo comparando una captura con sombra y otra sin ella: solo
+  deben cambiar las franjas de unión.
 - Para probar la barra: los fallos de transparencia no se ven sobre el fondo oscuro, usa
   `swaymsg 'output * bg #d5c4a1 solid_color'`; los de repintado solo salen **después de un
   cambio**, no en la primera captura: cambia de escritorio y captura varios fotogramas seguidos,

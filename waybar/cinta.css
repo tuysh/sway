@@ -5,15 +5,18 @@
  * A los lados de la cinta de estado van dos orbes: la bandeja y la energía.
  *
  * CÓMO ESTÁ HECHO EL SOLAPADO (no volver a los márgenes negativos):
- * ningún segmento dibuja fuera de su caja. Cada uno tiene el borde izquierdo redondeado, y lo
- * que se ve bajo esas dos esquinas es el FONDO DE SU PROPIA CAJA, pintado con el color del
- * segmento anterior. Con `margin-left` negativo un segmento invadía la caja del vecino, y
- * waybar repinta caja a caja: al cambiar de escritorio asomaba la insignia rosa bajo los
- * espacios, y al silenciar el volumen el borde redondeado de la red desaparecía.
+ * ningún segmento dibuja fuera de su caja. La caja de cada segmento empieza con una franja
+ * de 24 px pintada con el color del segmento anterior; encima va la etiqueta, separada 10 px
+ * del borde (`margin-left`) y con el borde izquierdo redondeado. En esos 10 px cae su sombra,
+ * una `box-shadow` normal (exterior) que sigue la curva y se desvanece: parece que monta
+ * sobre el vecino, pero todo ocurre dentro de su propia caja.
+ * Con `margin-left` negativo un segmento invadía la caja del vecino, y waybar repinta caja a
+ * caja: al cambiar de escritorio asomaba la insignia rosa bajo los espacios, y al silenciar
+ * el volumen el borde redondeado de la red desaparecía. Y con la sombra puesta en el segmento
+ * de la izquierda (`inset`) quedaba un corte recto entre los dos en vez del desvanecido.
  * Por lo mismo, los colores de la cinta de estado van por POSICIÓN (contando desde el final)
  * y no por módulo: la caja de un segmento no sabe qué módulo tiene a su izquierda, pero sí
- * qué posición ocupa. La sombra entre segmentos es interior, en el borde derecho del de la
- * izquierda: una exterior asomaría por las esquinas redondeadas del último. */
+ * qué posición ocupa. */
 @import "comun.css";
 
 /* Escala de la cinta de estado (los dos primeros pasos oscurecen el vino de la paleta) */
@@ -21,45 +24,55 @@
 @define-color paso2 #84243f;
 @define-color paso3 @wine;
 @define-color paso4 @crimson;
-@define-color sombra alpha(black, 0.42);
+@define-color sombra alpha(black, 0.5);
 
 /* ── Forma de los segmentos ────────────────────── */
-/* Con otro segmento a su derecha: redondeado a la izquierda, recto a la derecha, sombra dentro */
+/* Con otro segmento a su derecha: redondeado a la izquierda y recto a la derecha. El relleno
+ * derecho es corto porque el hueco lo completan los 10 px de la franja del siguiente */
 #custom-teto, #workspaces, #clock.fecha,
 #cinta > * > label {
     border-radius: 14px 0 0 14px;
-    padding: 0 14px 0 16px;
-    box-shadow: inset -10px 0 8px -8px @sombra;
+    padding: 0 4px 0 16px;
     font-weight: 700;
 }
-/* Último de su cinta: redondeado entero y sin sombra */
+/* Último de su cinta: redondeado entero */
 #clock,
 #cinta > *:last-child > label {
     border-radius: 14px;
     padding: 0 16px;
-    box-shadow: none;
     font-weight: 700;
 }
+/* Los que montan sobre otro: 10 px de separación y la sombra hacia la izquierda. El
+ * desplazamiento y la contracción (negativa) dejan la sombra solo a ese lado */
+#workspaces, #window label, #clock,
+#cinta > * > label {
+    margin-left: 10px;
+    box-shadow: -8px 0 6px -4px @sombra;
+}
+/* En los redondeados enteros la sombra se recoge más: con los valores de arriba llega por
+ * debajo hasta el otro extremo y asoma, muy tenue, por las esquinas de la derecha */
+#window label, #clock,
+#cinta > *:last-child > label { box-shadow: -12px 0 6px -8px @sombra; }
+/* El primero de la cinta de estado no tiene a nadie a su izquierda */
+#cinta > *:first-child > label { margin-left: 0; box-shadow: none; }
 
 /* ── Izquierda: insignia → espacios → ventana ──── */
-/* Bajo las esquinas de los espacios se ve el fondo del grupo: una franja con el rosa de la
- * insignia (ya sombreado), solo en la zona donde se juntan los dos */
+/* El degradado de la insignia va en horizontal para que acabe en un color liso, el rubor:
+ * con ese mismo color sigue el fondo del grupo bajo las esquinas de los espacios
+ * (`sway/workspaces` no tiene caja propia donde pintarlo) */
+#custom-teto { background: linear-gradient(to right, @crimson, @rose 60%, @blush); }
+#custom-teto:hover { padding: 0 4px 0 20px; }
 #pista {
-    background: linear-gradient(to right, transparent 30px,
-                                mix(@rose, black, 0.36) 30px, mix(@rose, black, 0.36) 120px,
+    background: linear-gradient(to right, transparent 30px, @blush 30px, @blush 120px,
                                 transparent 120px);
 }
-#custom-teto:hover { padding: 0 14px 0 20px; }
 #workspaces {
     background: @bg;
     border: none;
-    padding: 0 12px 0 8px;
+    padding: 0 2px 0 8px;
 }
-/* El título: la caja continúa los espacios (con su sombra) y la etiqueta redondeada va encima */
-#window {
-    background: mix(@bg, black, 0.42);
-    border-radius: 0 14px 14px 0;
-}
+/* El título: la caja continúa los espacios y la etiqueta redondeada va encima */
+#window { background: linear-gradient(to right, @bg 24px, transparent 24px); }
 #window label {
     background: mix(@bg, @crimson, 0.20);
     color: @fg;
@@ -70,9 +83,15 @@
 /* Sin ventanas en el espacio: el título desaparece y los espacios cierran la cinta */
 window#waybar.empty #window, window#waybar.empty #window label {
     background: transparent;
+    box-shadow: none;
+    margin: 0;
     padding: 0;
 }
-window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-shadow: none; }
+window#waybar.empty #workspaces {
+    border-radius: 14px;
+    padding-right: 8px;
+    box-shadow: -12px 0 6px -8px @sombra;
+}
 
 /* ── Centro: fecha oscura → hora en degradado ──── */
 #clock.fecha {
@@ -80,6 +99,8 @@ window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-s
     color: @fg;
     font-size: 13px;
     font-weight: 600;
+    margin-left: 0;
+    box-shadow: none;
 }
 #clock {
     background: linear-gradient(to right, @crimson, @rose 70%, @blush);
@@ -88,9 +109,9 @@ window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-s
     font-weight: 900;
     padding: 0 18px 0 16px;
 }
-#clock.fecha { padding: 0 14px 0 16px; }
+#clock.fecha { padding: 0 4px 0 16px; }
 /* La caja de la hora continúa la fecha */
-#reloj > *:last-child { background: linear-gradient(to right, mix(@bg, black, 0.42) 14px, transparent 14px); }
+#reloj > *:last-child { background: linear-gradient(to right, @bg 24px, transparent 24px); }
 
 /* ── Derecha: cinta de estado ──────────────────── */
 /* Colores por posición, contando desde el final: el último siempre es el rubor y hacia la
@@ -101,11 +122,11 @@ window#waybar.empty #workspaces { border-radius: 14px; padding-right: 8px; box-s
 #cinta > *:nth-last-child(3) > label { background: @paso3; color: @bright; }
 #cinta > *:nth-last-child(2) > label { background: @paso4; color: @bg; }
 #cinta > *:last-child > label { background: linear-gradient(to right, @rose, @blush); color: @bg; }
-/* Cajas: los primeros 14 px llevan el color (sombreado) del segmento anterior */
-#cinta > *:nth-last-child(4) { background: linear-gradient(to right, mix(@paso1, black, 0.42) 14px, transparent 14px); }
-#cinta > *:nth-last-child(3) { background: linear-gradient(to right, mix(@paso2, black, 0.42) 14px, transparent 14px); }
-#cinta > *:nth-last-child(2) { background: linear-gradient(to right, mix(@paso3, black, 0.42) 14px, transparent 14px); }
-#cinta > *:last-child { background: linear-gradient(to right, mix(@paso4, black, 0.42) 14px, transparent 14px); }
+/* Cajas: los primeros 24 px llevan el color del segmento anterior */
+#cinta > *:nth-last-child(4) { background: linear-gradient(to right, @paso1 24px, transparent 24px); }
+#cinta > *:nth-last-child(3) { background: linear-gradient(to right, @paso2 24px, transparent 24px); }
+#cinta > *:nth-last-child(2) { background: linear-gradient(to right, @paso3 24px, transparent 24px); }
+#cinta > *:last-child { background: linear-gradient(to right, @paso4 24px, transparent 24px); }
 /* El primero no tiene a nadie a su izquierda */
 #cinta > *:first-child { background: none; }
 
