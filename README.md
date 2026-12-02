@@ -11,10 +11,11 @@ el config completo.
 
     ./install.sh
 
-Dos pasos piden contraseña y reinicio, así que se ejecutan aparte, en una terminal:
+Tres pasos piden contraseña, así que se ejecutan aparte, en una terminal:
 
-    scripts/swayfx.sh    # reemplaza sway por SwayFX (esquinas redondeadas, sombras)
+    scripts/swayfx.sh    # reemplaza sway por SwayFX (esquinas redondeadas, sombras); reinicia después
     scripts/zsh.sh       # instala zsh y lo deja como shell por defecto
+    scripts/login.sh     # tema Teto en la pantalla de inicio de sesión (SDDM); se ve al cerrar sesión
 
 `scripts/zsh.sh` se ejecuta dos veces: la primera instala el paquete (hay que reiniciar) y la
 segunda cambia el shell por defecto (hay que cerrar sesión).
@@ -34,8 +35,12 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `waybar/` — barra con varios diseños intercambiables (ver «Diseños de la barra»).
 - `rofi/` — tema del lanzador y menú de energía (`energia.sh`).
 - `gtk/` — tema Teto sobre Adwaita oscuro para Thunar y el resto de aplicaciones GTK3/GTK4.
-- `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo y discos en carmesí→rosa; el
-  resto se hereda de Adwaita. Se regenera con `python3 iconos/generar.py`.
+- `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo, discos y Bluetooth (bandeja y
+  aplicación de blueman) en la paleta; el resto se hereda de Adwaita. Se regenera con
+  `python3 iconos/generar.py`.
+- `sddm/teto/` y `scripts/login.sh` — pantalla de inicio de sesión: la misma barra arriba y una
+  tarjeta como la de rofi para usuario y contraseña. Se deshace con
+  `sudo rm /etc/sddm.conf.d/10-teto.conf`.
 - `fondos/` — fondo de escritorio y de bloqueo (`python3 fondos/generar.py` para rehacerlos).
 - `swaylock/`, `swaynag/` — pantalla de bloqueo y barras de aviso de sway.
 - `dunst/`, `mako/` — notificaciones (Fedora Sway usa dunst; mako por si lo prefieres).
@@ -46,14 +51,16 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `scripts/fuentes.sh` — instala JetBrainsMono Nerd Font en `~/.local/share/fonts`.
 
+![Inicio de sesión](capturas/login.png)
+
 ## Un mismo estilo en todo
 
 | Motivo | Dónde aparece |
 |---|---|
-| Degradado carmesí→rosa con texto oscuro | Insignia テト, espacio activo, carpeta actual en la ruta de Thunar, botones principales, carpetas |
+| Degradado carmesí→rosa con texto oscuro | Insignia テト, espacio activo, carpeta actual en la ruta de Thunar, botones principales, carpetas, botón «Entrar» del login |
 | Línea carmesí→rubor que se desvanece | Barra de título de Ghostty, barra de Thunar, cabeceras GTK |
 | Selección con barrita carmesí a la izquierda | rofi, panel lateral de Thunar, menús contextuales |
-| Islas oscuras con borde vino y esquinas de 12–16 px | Módulos de waybar, rofi, notificaciones, menús, campos de texto |
+| Islas oscuras con borde vino y esquinas de 12–16 px | Módulos de waybar, rofi, notificaciones, menús, campos de texto, login |
 | Aura carmesí abajo a la derecha | Shaders de Ghostty, fondo de escritorio y de bloqueo |
 
 En Thunar, con `Ver ▸ Selector de ubicación ▸ Estilo de botones` cada carpeta de la ruta es una
@@ -103,7 +110,8 @@ nuevas (4.21+) toma los colores del tema con el esquema «Sistema».
 
 La parte izquierda (insignia テト y espacios de trabajo) es común; el centro y la derecha
 cambian según el diseño. Para elegir: `Super+Shift+W`, clic derecho en la insignia テト, o
-`waybar/cambiar.sh <nombre>`.
+`waybar/cambiar.sh <nombre>`. La insignia abre el lanzador con clic izquierdo y el menú de
+energía con clic central.
 
 ![Diseños de la barra](waybar/vista-previa.png)
 

@@ -89,6 +89,11 @@ fi
 # Zsh + oh-my-zsh (instalar el paquete y cambiar el shell piden contraseña: ver el script)
 "$REPO/scripts/zsh.sh"
 
+# La pantalla de inicio de sesión necesita sudo: se instala aparte
+if [ -d /usr/share/sddm ] && [ ! -f /etc/sddm.conf.d/10-teto.conf ]; then
+    echo "para el tema del inicio de sesión ejecuta en una terminal: scripts/login.sh"
+fi
+
 # Recarga sway (también reinicia la barra)
 if [ -n "${SWAYSOCK:-}" ]; then
     swaymsg reload >/dev/null && echo "sway recargado"

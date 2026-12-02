@@ -11,11 +11,13 @@
 
   "modules-left": ["custom/teto", "sway/workspaces", "sway/mode"],
 
-  // Insignia: clic abre el lanzador, clic derecho el menú de diseños de la barra
+  // Insignia: clic abre el lanzador, clic central el menú de energía,
+  // clic derecho el menú de diseños de la barra
   "custom/teto": {
     "format": "テト",
     "tooltip": false,
     "on-click": "rofi -show drun",
+    "on-click-middle": "~/.config/rofi/energia.sh",
     "on-click-right": "~/.config/waybar/cambiar.sh"
   },
 

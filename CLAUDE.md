@@ -23,6 +23,7 @@ swaymsg reload              # recargar tras editar un archivo ya enlazado (tambi
 sway -C                     # valida la sintaxis de la config (no detecta todo, ver «Verificación»)
 scripts/swayfx.sh           # instala SwayFX; pide sudo y reinicio, así que lo ejecuta el usuario
 scripts/zsh.sh              # zsh + oh-my-zsh; desde una terminal instala el paquete y hace chsh
+scripts/login.sh            # tema de SDDM (inicio de sesión); pide sudo, lo ejecuta el usuario
 python3 iconos/generar.py   # regenera los SVG del tema de iconos Teto
 python3 fondos/generar.py   # regenera los fondos (necesita Pillow y Noto Sans/Serif CJK JP)
 ```
@@ -52,6 +53,7 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
 | `scripts/bloquear.sh`, `scripts/notificaciones.sh` | `~/.config/sway/` (los llaman los atajos) |
 | `thunar/teto-ghostty.desktop` | `~/.local/share/xfce4/helpers/` |
+| `sddm/teto/` (copia, con `scripts/login.sh`) | `/usr/local/share/sddm/themes/teto` |
 
 `enlazar` (en `install.sh`) respalda como `.bak.<fecha>` cualquier archivo normal que encuentre
 en el destino antes de poner el enlace. Dos cosas no son enlaces porque el archivo también guarda
@@ -193,9 +195,29 @@ integrada (≥ 4.21). Cosas que ya costaron:
   (libadwaita ≥ 1.6) y `@define-color` (anteriores). GTK < 4.16 avisa de `:root` y lo ignora.
 
 `iconos/Teto/` es un tema de iconos que hereda de Adwaita y solo redibuja carpetas, hogar,
-escritorio, papelera, equipo y discos. Los SVG los escribe `iconos/generar.py` (no los edites a
-mano). Thunar pide `go-home`, no `user-home`, para la carpeta personal del panel lateral. No hay
-`icon-theme.cache`: GTK lee la carpeta directamente.
+escritorio, papelera, equipo, discos y Bluetooth. Los SVG los escribe `iconos/generar.py` (no los
+edites a mano). Thunar pide `go-home`, no `user-home`, para la carpeta personal del panel lateral.
+No hay `icon-theme.cache`: GTK lee la carpeta directamente.
+
+Los iconos de la bandeja de la barra también salen de este tema: las aplicaciones mandan un
+nombre de icono y waybar lo busca en el tema activo. blueman usa `blueman-tray` (encendido),
+`blueman-active` (conectado) y `blueman-disabled` (apagado); para cambiar los de otra aplicación
+de la bandeja basta añadir SVG con los nombres que pida (búscalos en su código o en
+`/usr/share/icons/hicolor`).
+
+### Inicio de sesión (SDDM)
+
+Fedora Sway arranca con SDDM, cuyo greeter (Qt 6) corre sobre un sway propio
+(`/etc/sway/sddm-greeter.config`). El tema es `sddm/teto/Main.qml`, QML con solo `QtQuick` básico
+(sin Controls ni efectos, para que sirva igual en Qt 5.15 y Qt 6). `scripts/login.sh` lo copia a
+`/usr/local/share/sddm/themes/teto` (`/usr` es de solo lectura) junto con `fondos/teto.png` y la
+fuente —el usuario `sddm` no ve `~/.local/share/fonts`, por eso el QML la carga con `FontLoader`—
+y escribe `/etc/sddm.conf.d/10-teto.conf` con `ThemeDir` y `Current`. Tras editar el QML hay que
+volver a ejecutar `scripts/login.sh`: aquí se copia, no se enlaza.
+
+Para verlo sin cerrar sesión: `sddm-greeter-qt6 --test-mode --theme <carpeta>` (sin sesiones ni
+botones de energía) o `qml6 sddm/probar.qml`, un arnés que simula los objetos de SDDM (`sddm`,
+`userModel`, `sessionModel`, `keyboard`, `config`) y deja ver todos los estados.
 
 ### Bloqueo, avisos y notificaciones
 
