@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs>
+  <linearGradient id="frente" x1="10" y1="46" x2="118" y2="114" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e84a6f"/><stop offset="0.6" stop-color="#f4708e"/><stop offset="1" stop-color="#f2a6c8"/>
+  </linearGradient>
+  <linearGradient id="fondo" x1="0" y1="22" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#a92f50"/><stop offset="1" stop-color="#7a2139"/>
+  </linearGradient>
+  <linearGradient id="brillo" x1="0" y1="46" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs><path fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#f2a6c8" d="M40 42l48 44-24 24V18l24 24-48 44"/></svg>

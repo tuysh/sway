@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera el tema de iconos «Teto»: carpetas carmesí→rosa sobre Adwaita.
 
-Solo redibuja carpetas, hogar, escritorio, papelera, equipo y discos; el resto (iconos simbólicos,
+Solo redibuja carpetas, hogar, escritorio, papelera, equipo, discos y Bluetooth (blueman); el resto (iconos simbólicos,
 aplicaciones, tipos de archivo) se hereda de Adwaita. Ejecutar tras cambiar algo:
     python3 iconos/generar.py
 """
@@ -10,9 +10,12 @@ from pathlib import Path
 TEMA = Path(__file__).resolve().parent / "Teto" / "scalable"
 DEST = TEMA / "places"
 DISP = TEMA / "devices"
+ESTADO = TEMA / "status"
+APPS = TEMA / "apps"
 
 # Paleta 重音テト × Gruvbox (la misma de waybar, rofi y GTK)
 BG, CREMA, CREMA2 = "#1d2021", "#fbf1c7", "#ebdbb2"
+ATENUADO = "#a89984"
 CARMESI, ROSA, RUBOR, VINO = "#e84a6f", "#f4708e", "#f2a6c8", "#a92f50"
 VINO_OSCURO = "#7a2139"
 
@@ -145,6 +148,42 @@ def usb():
     )
 
 
+# Runa de Bluetooth: un solo trazo grueso, para que se lea a 16 px en la bandeja de la barra
+RUNA = "M40 42l48 44-24 24V18l24 24-48 44"
+
+
+def bluetooth(estado):
+    """Iconos de la bandeja de blueman: encendido (rubor), conectado (degradado + ondas), apagado."""
+    trazo = 'fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"'
+    if estado == "conectado":
+        return svg(
+            '<defs><linearGradient id="runa" x1="40" y1="18" x2="88" y2="110" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="{CARMESI}"/><stop offset="1" stop-color="{ROSA}"/></linearGradient></defs>',
+            f'<path {trazo} stroke="url(#runa)" d="{RUNA}"/>',
+            f'<circle cx="16" cy="64" r="8" fill="{RUBOR}"/><circle cx="112" cy="64" r="8" fill="{RUBOR}"/>',
+        )
+    if estado == "apagado":
+        return svg(f'<path {trazo} stroke="{ATENUADO}" stroke-opacity="0.7" d="{RUNA}"/>',
+                   f'<path fill="none" stroke="{ATENUADO}" stroke-width="10" stroke-linecap="round" d="M20 108L108 20"/>')
+    return svg(f'<path {trazo} stroke="{RUBOR}" d="{RUNA}"/>')
+
+
+def bluetooth_app():
+    """Icono de aplicación (lanzador, gestor de dispositivos): ficha en degradado con la runa oscura."""
+    return svg(
+        '<rect x="14" y="18" width="100" height="100" rx="26" fill="url(#fondo)"/>',
+        '<rect x="14" y="10" width="100" height="100" rx="26" fill="url(#frente)"/>',
+        f'<g transform="translate(64 60) scale(0.72) translate(-64 -64)"><path fill="none" stroke="{BG}" '
+        f'stroke-opacity="0.82" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="{RUNA}"/></g>',
+    )
+
+
+def limpiar(carpeta):
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for viejo in carpeta.glob("*.svg"):
+        viejo.unlink()
+
+
 def main():
     DEST.mkdir(parents=True, exist_ok=True)
     for viejo in DEST.glob("*.svg"):
@@ -167,6 +206,16 @@ def main():
     (DEST / "user-desktop.svg").write_text(carpeta(MONITOR))
     (DEST / "user-trash.svg").write_text(papelera(False))
     (DEST / "user-trash-full.svg").write_text(papelera(True))
+    # Bluetooth: blueman pide blueman-tray / -active / -disabled para la bandeja
+    limpiar(ESTADO)
+    for nombres, estado in ((("blueman-tray", "bluetooth", "bluetooth-paired"), "encendido"),
+                            (("blueman-active", "bluetooth-active"), "conectado"),
+                            (("blueman-disabled", "bluetooth-disabled"), "apagado")):
+        for nombre in nombres:
+            (ESTADO / f"{nombre}.svg").write_text(bluetooth(estado))
+    limpiar(APPS)
+    for nombre in ("blueman", "blueman-device", "preferences-system-bluetooth"):
+        (APPS / f"{nombre}.svg").write_text(bluetooth_app())
     print(f"{len(list(TEMA.glob('*/*.svg')))} iconos en {TEMA}")
 
 
