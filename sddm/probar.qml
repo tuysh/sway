@@ -19,7 +19,15 @@ Window {
         function login(u, p, s) { console.log("login", u, s); loginFailed() }
         function suspend() {} function reboot() {} function powerOff() {}
     }
-    QtObject { id: userModel; property string lastUser: "tuysh" }
+    // Los mismos campos que da SDDM por usuario; «icon» vacío o genérico = se dibuja la inicial
+    ListModel {
+        id: userModel
+        property int lastIndex: 0
+        property string lastUser: "tuysh"
+        ListElement { name: "tuysh"; realName: "Tuysh"; homeDir: "/home/tuysh"; icon: "/usr/share/sddm/faces/.face.icon"; needsPassword: true }
+        ListElement { name: "teto"; realName: "Kasane Teto"; homeDir: "/home/teto"; icon: "../../capturas/lanzador.png"; needsPassword: true }
+        ListElement { name: "invitado"; realName: ""; homeDir: "/home/invitado"; icon: ""; needsPassword: true }
+    }
     QtObject { id: keyboard; property bool capsLock: false }
     QtObject { id: config; property string background: "../../fondos/teto-login.png" }
     ListModel {

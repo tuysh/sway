@@ -251,6 +251,13 @@ fuente —el usuario `sddm` no ve `~/.local/share/fonts`, por eso el QML la carg
 y escribe `/etc/sddm.conf.d/10-teto.conf` con `ThemeDir` y `Current`. Tras editar el QML hay que
 volver a ejecutar `scripts/login.sh`: aquí se copia, no se enlaza.
 
+La lista de usuarios sale de `userModel`, que rellena SDDM con las cuentas normales del equipo
+(campos `name`, `realName`, `icon`, `homeDir`); el tema no decide quién aparece: eso se ajusta en
+`/etc/sddm.conf.d/` (`[Users] HideUsers=`, `MinimumUid=`, `MaximumUid=`). Quien no tiene foto
+recibe de SDDM un retrato genérico (`…/faces/.face.icon`), que el tema cambia por la inicial; una
+foto propia va en `~/.face.icon`. QtQuick básico no recorta en círculo: la foto va en una caja con
+`clip` y un aro del color de la tarjeta le tapa las esquinas.
+
 Para verlo sin cerrar sesión: `sddm-greeter-qt6 --test-mode --theme <carpeta>` (sin sesiones ni
 botones de energía) o `qml6 sddm/probar.qml`, un arnés que simula los objetos de SDDM (`sddm`,
 `userModel`, `sessionModel`, `keyboard`, `config`) y deja ver todos los estados.

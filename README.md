@@ -40,7 +40,8 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
   aplicación de blueman) en la paleta; el resto se hereda de Adwaita. Se regenera con
   `python3 iconos/generar.py`.
 - `sddm/teto/` y `scripts/login.sh` — pantalla de inicio de sesión: la misma barra arriba y una
-  tarjeta como la de rofi para usuario y contraseña. Se deshace con
+  tarjeta como la de rofi. Muestra los usuarios del equipo para elegir (clic o flechas ← →), con
+  su foto o su inicial, y «Otro…» para escribir un nombre que no salga en la lista. Se deshace con
   `sudo rm /etc/sddm.conf.d/10-teto.conf`.
 - `fondos/` — tres fondos, tres tiempos de la misma canción: la partitura en blanco (inicio de
   sesión), la canción sonando (escritorio) y un vinilo en pausa (bloqueo). Se rehacen con
