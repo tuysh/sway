@@ -38,7 +38,7 @@ fi
 enlazar "$REPO/waybar" "$CFG/waybar"
 
 # Guiones que usa la config: bloqueo (Super+Escape), notificaciones (Super+Shift+N) y el
-# vigilante de ventanas emergentes del navegador (45-flotantes.conf)
+# vigilante de ventanas emergentes (45-flotantes.conf)
 for f in bloquear.sh notificaciones.sh emergentes.py; do
     enlazar "$REPO/scripts/$f" "$CFG/sway/$f"
 done

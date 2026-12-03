@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Ventanas emergentes del navegador, flotantes.
+"""Ventanas emergentes de cualquier aplicación, flotantes.
 
-Cuando una página abre una ventana emergente (el «Iniciar sesión con Google», por ejemplo),
-Firefox crea una ventana normal y corriente: mismo app_id y mismo formato de título que
-cualquier otra, sin nada que diga «soy un diálogo». Por eso no hay regla `for_window` que la
-distinga, y sway la mete en el mosaico.
+Sway ya hace flotar las ventanas que se declaran diálogo (con ventana padre, tamaño fijo o tipo
+«dialog»), y `45-flotantes.conf` añade reglas para otras. Pero hay aplicaciones que crean sus
+emergentes como ventanas normales y corrientes: cuando una página abre el «Iniciar sesión con
+Google», Firefox (y Chromium, y las aplicaciones Electron) crea una ventana con el mismo app_id
+y el mismo formato de título que cualquier otra, sin nada que diga «soy un diálogo». No hay
+regla `for_window` que la distinga, y sway la mete en el mosaico.
 
-Lo único que la delata es el tamaño con el que nace: la página pide una ventana pequeña
-(unos 500×600), mientras que una ventana normal del navegador nace con el tamaño de la última
-que se usó, que en mosaico ocupa todo el alto o todo el ancho del espacio. Sway guarda ese
-tamaño «natural» (campo `geometry` del árbol), y este ayudante lo mira en cada ventana nueva:
-si es de un navegador de la lista y nace pequeña, la hace flotante y la centra.
+Lo único que la delata es el tamaño con el que nace, que sway guarda como tamaño «natural»
+(campo `geometry` del árbol) aunque la ventana esté en mosaico. Una ventana nueva es emergente
+si cumple las dos condiciones:
+
+- nace pequeña para el espacio (menos del 60 % del ancho y del 90 % del alto), y
+- la misma aplicación ya tiene abierta otra ventana bastante más grande (la que la abrió).
+
+La segunda hace falta porque muchas aplicaciones abren cada ventana nueva con un tamaño por
+defecto pequeño (foot, 700×500): una segunda terminal nace igual que la primera y se queda en
+el mosaico, mientras que una emergente nace más pequeña que la ventana de la que sale.
 
 Lo lanza `config.d/45-flotantes.conf` con `exec_always`. Habla con sway por su socket (el
 protocolo de i3), sin dependencias. Se apaga solo cuando sway se cierra.
@@ -26,12 +33,14 @@ import struct
 import sys
 import time
 
-# Navegadores a vigilar (expresión regular sobre el app_id; el de Fedora es org.mozilla.firefox)
-APPS = re.compile(r"^(org\.mozilla\.)?firefox(-esr|-nightly|_.*)?$|^librewolf$|^zen(-browser)?$")
 # Una ventana es «emergente» si nace con menos de esta fracción del ancho Y del alto del espacio.
 # Media pantalla en mosaico mide casi todo el alto (o todo el ancho), así que no entra.
 ANCHO_MAX = 0.60
 ALTO_MAX = 0.90
+# ...y si otra ventana de la misma aplicación tiene al menos este múltiplo de su área
+MAYOR = 1.5
+# Aplicaciones a las que no tocar nunca (expresión regular sobre el app_id o la clase de X11)
+IGNORAR = re.compile(r"^teto\.")
 
 MAGIA = b"i3-ipc"
 ORDEN, SUSCRIBIR, ARBOL = 0, 2, 4
@@ -121,12 +130,32 @@ def flotar(ventana):
             ident, extra_ancho + natural["width"], extra_alto + natural["height"]))
 
 
-def es_emergente(ventana, espacio):
+def aplicacion(nodo):
+    """app_id en Wayland, clase en X11."""
+    return nodo.get("app_id") or (nodo.get("window_properties") or {}).get("class") or ""
+
+
+def ventanas(nodo):
+    if nodo.get("pid") and nodo.get("type") in ("con", "floating_con"):
+        yield nodo
+    for hijo in nodo.get("nodes", []) + nodo.get("floating_nodes", []):
+        yield from ventanas(hijo)
+
+
+def area(nodo):
+    g = nodo.get("geometry") or {}
+    return g.get("width", 0) * g.get("height", 0)
+
+
+def es_emergente(ventana, espacio, hermanas):
+    """`hermanas`: las demás ventanas abiertas de la misma aplicación."""
     g = ventana.get("geometry") or {}
     ancho, alto = g.get("width", 0), g.get("height", 0)
     if not ancho or not alto or not espacio:
         return False
-    return ancho < espacio["width"] * ANCHO_MAX and alto < espacio["height"] * ALTO_MAX
+    if not (ancho < espacio["width"] * ANCHO_MAX and alto < espacio["height"] * ALTO_MAX):
+        return False
+    return any(area(h) >= MAYOR * ancho * alto for h in hermanas)
 
 
 def main():
@@ -155,16 +184,20 @@ def main():
         if ev.get("change") != "new":
             continue
         v = ev.get("container") or {}
-        app = v.get("app_id") or (v.get("window_properties") or {}).get("class") or ""
-        if not APPS.match(app):
+        app = aplicacion(v)
+        if not app or IGNORAR.match(app):
             continue
-        espacio = espacio_de(pedir(ARBOL), v.get("id"))
-        emergente = es_emergente(v, espacio)
+        arbol = pedir(ARBOL)
+        espacio = espacio_de(arbol, v.get("id"))
+        hermanas = [h for h in ventanas(arbol) if h["id"] != v.get("id") and aplicacion(h) == app]
+        emergente = es_emergente(v, espacio, hermanas)
         if ver:
             g = v.get("geometry") or {}
-            print("%s  nace %s×%s  espacio %s×%s  →  %s" % (
+            mayor = max((h["geometry"] for h in hermanas), key=lambda x: x["width"] * x["height"], default=None)
+            print("%s  nace %s×%s  espacio %s×%s  mayor de su aplicación %s  →  %s" % (
                 app, g.get("width"), g.get("height"),
                 espacio and espacio["width"], espacio and espacio["height"],
+                mayor and "%d×%d" % (mayor["width"], mayor["height"]) or "ninguna",
                 "emergente (flotante)" if emergente else "normal (mosaico)"), flush=True)
             continue
         if emergente and v.get("type") == "con" and not v.get("fullscreen_mode"):

@@ -234,9 +234,13 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
 - Los estados que solo aparecen al pasar el cursor (cajones de `orbes`) se pueden capturar moviendo
   el puntero con `swaymsg seat - cursor set X Y` antes de `grim`.
 
-### Ventanas emergentes del navegador
+### Ventanas emergentes
 
-Una emergente abierta por una página (`window.open`: el «Iniciar sesión con Google») llega a
+Sway ya hace flotar por su cuenta las ventanas que se declaran diálogo: en Wayland, las que
+tienen ventana padre o tamaño fijo (mínimo = máximo); en X11, las modales, las de tamaño fijo y
+las de tipo dialog/utility/toolbar/splash. `45-flotantes.conf` añade reglas por `window_role`,
+`window_type` y `app_id`. Se escapan las que se crean como ventanas normales. El caso típico es
+el del navegador: una emergente abierta por una página (`window.open`: el «Iniciar sesión con Google») llega a
 sway como una ventana más de Firefox: mismo `app_id` (`org.mozilla.firefox` en Fedora, `firefox`
 en el binario de Mozilla), título con el mismo formato (`<página> — Mozilla Firefox`), sin
 padre ni tipo de diálogo. Ninguna regla `for_window` la distingue, y una regla por título
@@ -244,12 +248,25 @@ haría flotar también la ventana principal al visitar esa página (sway reeval�
 cuando cambia el título). Lo único distinto es el tamaño con el que nace, que sway guarda como
 `geometry` en el árbol aunque la ventana esté en mosaico.
 
+Chromium y las aplicaciones Electron hacen lo mismo, igual que algunos avisos (progreso de
+copia, etc.).
+
 `scripts/emergentes.py` (lanzado con `exec_always` desde `45-flotantes.conf`) escucha los
-eventos `window` por el socket de sway, sin dependencias, y hace flotante la ventana nueva de un
-navegador si nace con menos del 60 % del ancho **y** del 90 % del alto del espacio. Una
-ventana normal nace con el tamaño de la última usada, que en mosaico ocupa todo el alto o todo
-el ancho; el caso que falla es un navegador cuya última ventana fue un cuarto de pantalla
-(nacerá flotante; `Super+Shift+Espacio` la devuelve). Detalles que ya costaron:
+eventos `window` por el socket de sway, sin dependencias, y hace flotante la ventana nueva de
+**cualquier aplicación** si cumple dos condiciones:
+
+1. Nace con menos del 60 % del ancho **y** del 90 % del alto del espacio (`ANCHO_MAX`,
+   `ALTO_MAX`). En mosaico, media pantalla ocupa casi todo el alto o todo el ancho.
+2. La misma aplicación (mismo `app_id`, o clase en X11) ya tiene otra ventana con al menos 1,5
+   veces su área (`MAYOR`): la que la abrió. Sin esta condición flotaría toda ventana que
+   nace con un tamaño por defecto pequeño (foot nace a 700×500): una segunda terminal nace
+   igual que la primera y se queda en el mosaico. Esto también evita que la primera ventana
+   de un navegador nazca flotante.
+
+`IGNORAR` (expresión regular sobre `app_id` o clase) excluye aplicaciones. El caso que falla:
+una aplicación cuya ventana nueva normal nace bastante más pequeña que otra ya abierta (p. ej.
+un navegador cuya última ventana usada fue un cuarto de pantalla, con otra grande abierta).
+Esa ventana nacerá flotante, y `Super+Shift+Espacio` la devuelve. Detalles que ya costaron:
 
 - Hacer flotar la ventana en el mismo instante en que nace la deja con el tamaño de mosaico
   (todavía está contestando a esa orden de tamaño): por eso `flotar()` comprueba poco después
@@ -258,8 +275,11 @@ el ancho; el caso que falla es un navegador cuya última ventana fue un cuarto d
   sola copia, y el proceso termina solo cuando sway cierra el socket. Tras editar el script
   hay que matarlo (`pkill -f emergentes.py`) antes de recargar.
 - `~/.config/sway/emergentes.py --ver` no toca nada y escribe qué decidiría con cada ventana
-  nueva de navegador (tamaño con el que nace y veredicto): sirve para ajustar los umbrales.
-- Para probarlo sin navegador: `foot --app-id=firefox --window-size-pixels=500x600`.
+  nueva (tamaño con el que nace, la mayor de su aplicación y veredicto): sirve para ajustar los
+  umbrales.
+- Sway no da por IPC la ventana padre ni el `transient_for` de X11: por eso todo sale del tamaño.
+- Para probarlo sin navegador: `foot -a app --window-size-pixels=1600x1000` y luego
+  `foot -a app --window-size-pixels=500x600` (la segunda flota; con un solo `foot` no).
 
 ### Zsh
 
