@@ -1,0 +1,82 @@
+# 重音テト × Gruvbox — notificaciones con dunst (el demonio de Fedora Sway)
+# Se enlaza en ~/.config/dunst/dunstrc. Recargar: dunstctl reload
+# Opciones: man 5 dunst
+
+[global]
+    monitor = 0
+    follow = mouse
+    origin = top-right
+    # 12 px del borde derecho y de la barra: lo mismo que separa a las ventanas (gaps de sway).
+    # dunst ya coloca las notificaciones debajo de waybar, no hace falta sumar su altura
+    offset = 12x12
+    width = 380
+    height = 180
+    notification_limit = 5
+    gap_size = 8
+    layer = overlay
+
+    font = JetBrainsMono Nerd Font 11
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    ellipsize = end
+    show_age_threshold = 60
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = yes
+
+    padding = 12
+    horizontal_padding = 16
+    text_icon_padding = 14
+    frame_width = 2
+    corner_radius = 14
+    separator_color = frame
+
+    # El riel es el marco de 1 px (color del borde de la notificación): dunst pinta el tramo vacío
+    # con el fondo de la notificación, y sin marco no se ve dónde acaba el 100 %
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 1
+    progress_bar_min_width = 150
+    progress_bar_max_width = 340
+    progress_bar_corner_radius = 4
+
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 48
+    enable_recursive_icon_lookup = true
+    icon_theme = "Teto, Adwaita"
+
+    sticky_history = yes
+    history_length = 30
+    browser = /usr/bin/xdg-open
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
+
+# Los avisos de scripts/notificaciones.sh («No molestar») se ven aunque dunst esté en pausa
+[teto-no-molestar]
+    appname = "テト"
+    override_pause_level = 100
+
+[urgency_low]
+    background = "#1d2021f2"
+    foreground = "#a89984"
+    frame_color = "#504945"
+    highlight = "#a92f50"
+    timeout = 4
+
+[urgency_normal]
+    background = "#1d2021f2"
+    foreground = "#ebdbb2"
+    frame_color = "#a92f50"
+    highlight = "#e84a6f"
+    timeout = 6
+
+[urgency_critical]
+    background = "#2a1d21f2"
+    foreground = "#fbf1c7"
+    frame_color = "#e84a6f"
+    highlight = "#f2a6c8"
+    timeout = 0

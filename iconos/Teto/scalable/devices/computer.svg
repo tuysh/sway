@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs>
+  <linearGradient id="frente" x1="10" y1="46" x2="118" y2="114" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e84a6f"/><stop offset="0.6" stop-color="#f4708e"/><stop offset="1" stop-color="#f2a6c8"/>
+  </linearGradient>
+  <linearGradient id="fondo" x1="0" y1="22" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#a92f50"/><stop offset="1" stop-color="#7a2139"/>
+  </linearGradient>
+  <linearGradient id="brillo" x1="0" y1="46" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs><defs><radialGradient id="aura" cx="98" cy="84" r="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e84a6f" stop-opacity="0.55"/><stop offset="1" stop-color="#e84a6f" stop-opacity="0"/></radialGradient></defs><path fill="#a92f50" d="M54 96h20l3 14H51z"/><rect x="40" y="108" width="48" height="7" rx="3.5" fill="url(#fondo)"/><rect x="10" y="20" width="108" height="80" rx="10" fill="url(#frente)"/><rect x="17" y="27" width="94" height="66" rx="5" fill="#1d2021"/><rect x="17" y="27" width="94" height="66" rx="5" fill="url(#aura)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"><path stroke="#e84a6f" d="M30 48l9 8-9 8"/><path stroke="#fbf1c7" d="M47 64h18"/></g></svg>

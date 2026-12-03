@@ -2,16 +2,19 @@
 configuration {
     modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Adwaita";
+    icon-theme: "Teto";
     terminal: "ghostty";
     drun-display-format: "{name}";
     display-drun: "テト";
-    display-run: "run";
+    display-run: "実行";
     display-window: "窓";
     display-combi: "テト";
     window-format: "{c}  {t}";
     hover-select: true;
     me-select-entry: "";
     me-accept-entry: "MousePrimary";
+    /* Icono de reserva: sin él, las entradas sin icono dejan un hueco vacío */
+    drun { fallback-icon: "application-x-executable"; }
+    run { fallback-icon: "application-x-executable"; }
 }
 @theme "teto"

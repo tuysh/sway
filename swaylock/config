@@ -1,0 +1,48 @@
+# 重音テト × Gruvbox — pantalla de bloqueo (swaylock)
+# El fondo es un vinilo detenido (fondos/teto-bloqueo.png): el anillo queda en su centro.
+# La usan Super+Escape, el menú de energía (rofi/energia.sh) y el bloqueo por
+# inactividad de Fedora (swayidle), así que todas se ven igual.
+# Formato: una opción de «swaylock --help» por línea, sin los guiones.
+
+image=~/.local/share/backgrounds/teto-bloqueo.png
+scaling=fill
+color=1d2021
+
+font=JetBrainsMono Nerd Font
+font-size=20
+indicator-radius=88
+indicator-thickness=8
+indicator-idle-visible
+indicator-caps-lock
+show-failed-attempts
+ignore-empty-password
+
+# Anillo: vino en reposo, carmesí al teclear, rosa comprobando, amarillo si falla
+inside-color=1d2021d9
+inside-clear-color=1d2021d9
+inside-caps-lock-color=1d2021d9
+inside-ver-color=1d2021d9
+inside-wrong-color=1d2021d9
+ring-color=a92f50
+ring-clear-color=f2a6c8
+ring-caps-lock-color=fabd2f
+ring-ver-color=f4708e
+ring-wrong-color=fabd2f
+key-hl-color=e84a6f
+bs-hl-color=f2a6c8
+caps-lock-key-hl-color=e84a6f
+caps-lock-bs-hl-color=f2a6c8
+line-color=00000000
+line-clear-color=00000000
+line-caps-lock-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000
+separator-color=00000000
+text-color=fbf1c7
+text-clear-color=f2a6c8
+text-caps-lock-color=fabd2f
+text-ver-color=f4708e
+text-wrong-color=fabd2f
+layout-bg-color=1d2021d9
+layout-border-color=a92f50
+layout-text-color=ebdbb2

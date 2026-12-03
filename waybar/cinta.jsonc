@@ -1,8 +1,25 @@
-// desc: cinta de segmentos solapados, del vino al rosa
+// desc: cinta de segmentos solapados en toda la barra, del vino al rosa
 {
   "include": ["~/.config/waybar/comun.jsonc"],
+  // Izquierda: insignia → espacios → ventana activa, como una sola cinta
+  "modules-left": ["group/pista", "sway/mode"],
   "modules-center": ["group/reloj"],
-  "modules-right": ["group/bandeja", "group/cinta"],
+  // Derecha: música · no molestar · bandeja · cinta de estado · energía
+  "modules-right": ["mpris", "custom/silencio", "group/bandeja", "group/cinta", "custom/energia"],
+
+  "group/pista": { "orientation": "inherit", "modules": ["custom/teto", "sway/workspaces", "sway/window"] },
+  // Título de la ventana activa, sin el nombre de la aplicación al final.
+  // Las rayas van como alternativas, no en una clase [—–-]: son varios bytes y no casarían
+  "sway/window": {
+    "format": "{title}",
+    "max-length": 46,
+    "tooltip": false,
+    "rewrite": {
+      "(.*) (—|–|-) Mozilla Firefox": "$1",
+      "(.*) - Thunar": "$1",
+      "(.*) (—|–|-) (Chromium|Brave)": "$1"
+    }
+  },
 
   "group/reloj": { "orientation": "inherit", "modules": ["clock#fecha", "clock"] },
   "clock#fecha": {
@@ -32,29 +49,72 @@
     }
   },
 
-  "group/cinta": { "orientation": "inherit", "modules": ["pulseaudio", "network", "battery"] },
+  // Lo que suena (cualquier reproductor MPRIS: navegador, mpv, Spotify…).
+  // Clic: pausa/reanuda · clic derecho: siguiente · clic central: anterior
+  "mpris": {
+    "format": "<span color='#e84a6f' size='120%'>󰝚</span> <span size='50%'> </span>{dynamic}",
+    "format-paused": "<span size='120%'>󰏤</span> <span size='50%'> </span>{dynamic}",
+    "dynamic-order": ["title", "artist"],
+    "dynamic-separator": " · ",
+    // Sin title-len, un título más largo que dynamic-len no se recorta: desaparece.
+    // 20 + 10 caracteres caben sin empujar el reloj del centro a 1920 px
+    "dynamic-len": 30,
+    "title-len": 20,
+    "artist-len": 10,
+    "tooltip-format": "{dynamic}\n{player} · {status_icon}",
+    "status-icons": { "playing": "sonando", "paused": "en pausa", "stopped": "detenido" }
+  },
+
+  "group/cinta": { "orientation": "inherit", "modules": ["backlight", "bluetooth", "pulseaudio", "network", "battery"] },
+  "backlight": {
+    "format": "<span size='120%'>{icon}</span> <span size='70%'> </span>{percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "tooltip-format": "Brillo {percent}% · rueda para ajustar",
+    // Con el touchpad cada gesto manda decenas de eventos: sin umbral saltaría de golpe.
+    // El mínimo evita dejar la pantalla a oscuras
+    "scroll-step": 5,
+    "smooth-scrolling-threshold": 4,
+    "min-brightness": 5
+  },
+  // Solo el icono; con algo conectado, cuántos dispositivos
+  "bluetooth": {
+    "format": "<span size='120%'>󰂯</span>",
+    "format-connected": "<span size='120%'>󰂱</span> <span size='40%'> </span>{num_connections}",
+    "format-off": "<span size='120%'>󰂲</span>",
+    "format-disabled": "<span size='120%'>󰂲</span>",
+    "format-no-controller": "",
+    "tooltip-format": "Bluetooth encendido · nada conectado",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias} · {device_battery_percentage}%",
+    "tooltip-format-off": "Bluetooth apagado",
+    "tooltip-format-disabled": "Bluetooth apagado",
+    "on-click": "blueman-manager"
+  },
   "pulseaudio": {
     "format": "<span size='120%'>{icon}</span> {volume}%",
     "format-muted": "<span size='120%'>󰝟</span> mudo",
     "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+    "tooltip-format": "{desc} · {volume}%",
     "on-click": "pavucontrol",
     "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-    "scroll-step": 5
+    "scroll-step": 5,
+    "smooth-scrolling-threshold": 4
   },
   "network": {
-    "format-wifi": "<span size='120%'>󰖩</span> {signalStrength}%",
-    "format-ethernet": "<span size='120%'>󰈀</span> cable",
-    "format-disconnected": "<span size='120%'>󰖪</span> sin red",
-    "tooltip-format-wifi": "{essid} · {signalStrength}%",
+    "format-wifi": "<span size='120%'>󰖩</span> <span size='50%'> </span>{signalStrength}%",
+    "format-ethernet": "<span size='120%'>󰈀</span> <span size='50%'> </span>cable",
+    "format-disconnected": "<span size='120%'>󰖪</span> <span size='50%'> </span>sin red",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
     "tooltip-format-ethernet": "{ifname} · {ipaddr}",
     "tooltip-format-disconnected": "Sin conexión",
     "on-click": "nm-connection-editor"
   },
   "battery": {
     "states": { "warning": 25, "critical": 12 },
-    "format": "<span size='120%'>{icon}</span> {capacity}%",
-    "format-charging": "<span size='120%'>󰂄</span> {capacity}%",
-    "format-plugged": "<span size='120%'>󰚥</span> {capacity}%",
+    "format": "<span size='120%'>{icon}</span> <span size='50%'> </span>{capacity}%",
+    "format-charging": "<span size='120%'>󰂄</span> <span size='50%'> </span>{capacity}%",
+    "format-plugged": "<span size='120%'>󰚥</span> <span size='50%'> </span>{capacity}%",
     "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
     "tooltip-format": "{timeTo}"
   }

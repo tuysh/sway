@@ -1,0 +1,31 @@
+# 重音テト × Gruvbox — barras de aviso de sway (swaynag)
+# [error] es la barra que sale cuando la config tiene errores; [warning], la de
+# preguntas como «¿Salir de sway?». Opciones: swaynag --help, sin los guiones.
+font=JetBrainsMono Nerd Font Bold 11
+edge=top
+message-padding=10
+button-padding=7
+button-gap=8
+button-dismiss-gap=8
+button-margin-right=6
+border-bottom-size=3
+button-border-size=1
+details-border-size=1
+
+[warning]
+background=1d2021
+text=ebdbb2
+border=a92f50
+border-bottom=e84a6f
+button-background=32302f
+button-text=fbf1c7
+details-background=282828
+
+[error]
+background=2a1d21
+text=fbf1c7
+border=e84a6f
+border-bottom=e84a6f
+button-background=a92f50
+button-text=fbf1c7
+details-background=1d2021

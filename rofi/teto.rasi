@@ -1,5 +1,9 @@
 /* 重音テト × Gruvbox — tema de rofi
- * misma paleta que waybar y Ghostty */
+ * Misma paleta que waybar y Ghostty. La ventana tiene dos zonas:
+ *   · a la izquierda, un estandarte con el degradado de la insignia テト y 重音テト en vertical
+ *   · a la derecha, búsqueda, resultados y selector de modo
+ * Los menús pequeños (energía, diseños de la barra) lo ocultan con
+ *   -theme-str 'estandarte { enabled: false; }' */
 * {
     bg:      #1d2021f2;
     bg-alt:  #32302f;
@@ -21,7 +25,7 @@
 
 window {
     location: center;
-    width: 620px;
+    width: 760px;
     background-color: @bg;
     border: 2px;
     border-color: @crimson;
@@ -29,9 +33,42 @@ window {
 }
 
 mainbox {
+    orientation: horizontal;
     padding: 14px;
+    spacing: 14px;
+    children: [ estandarte, contenido ];
+}
+
+/* ── Estandarte: la insignia テト, en grande ────── */
+estandarte {
+    orientation: vertical;
+    expand: false;
+    width: 132px;
+    padding: 18px 0 14px 0;
+    border-radius: 12px;
+    background-image: linear-gradient(to bottom, #e84a6f, #f4708e, #f2a6c8);
+    children: [ textbox-nombre, textbox-nota ];
+}
+textbox-nombre {
+    expand: true;
+    content: "重\n音\nテ\nト";
+    font: "Noto Serif CJK JP Bold 30";
+    text-color: #1d2021;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+textbox-nota {
+    expand: false;
+    content: "♪ 0401";
+    font: "JetBrainsMono Nerd Font ExtraBold 11";
+    text-color: #1d2021;
+    horizontal-align: 0.5;
+}
+
+contenido {
+    orientation: vertical;
     spacing: 12px;
-    children: [ inputbar, listview, mode-switcher ];
+    children: [ inputbar, listview, mode-switcher, textbox-ayuda ];
 }
 
 /* ── Barra de búsqueda ─────────────────────────── */
@@ -81,11 +118,14 @@ element normal.normal, element alternate.normal {
     text-color: @fg;
 }
 
+/* La barrita carmesí va en un borde recto: con el redondeo de 10 px a ese lado, el borde de
+ * 3 px se curvaba y hacía dos ganchos arriba y abajo */
 element selected.normal {
     background-image: linear-gradient(to right, #e84a6f55, #e84a6f22);
     text-color: @bright;
     border: 0 0 0 3px;
     border-color: @crimson;
+    border-radius: 0 10px 10px 0;
 }
 
 element normal.urgent, element alternate.urgent { text-color: @rose; }
@@ -96,7 +136,7 @@ element selected.urgent, element selected.active {
 }
 
 element-icon {
-    size: 24px;
+    size: 26px;
     vertical-align: 0.5;
     cursor: inherit;
 }
@@ -124,6 +164,15 @@ button {
 button selected {
     background-color: @wine;
     text-color: @bright;
+}
+
+/* Recordatorio de teclas, tenue */
+textbox-ayuda {
+    expand: false;
+    content: "↵ abrir   ·   Ctrl+Tab cambia de modo   ·   Esc cierra";
+    font: "JetBrainsMono Nerd Font Medium 10";
+    text-color: @dim;
+    horizontal-align: 0.5;
 }
 
 message {

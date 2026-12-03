@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Teto
+Description=重音テト × Gruvbox: la partitura en blanco, con la hora, tu retrato y la contraseña en notas
+Author=tuysh
+License=MIT
+Type=sddm-theme
+Version=2.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=teto
+Theme-API=2.0
+QtVersion=6

@@ -1,0 +1,6 @@
+# Cursor por defecto para las aplicaciones que no leen ni sway ni gsettings (X11/XWayland).
+# install.sh lo enlaza en ~/.local/share/icons/default; lo instala scripts/cursor.sh
+[Icon Theme]
+Name=Default
+Comment=Cursor por defecto: Bibata Modern Ice
+Inherits=Bibata-Modern-Ice

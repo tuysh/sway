@@ -1,53 +1,204 @@
-/* cinta — segmentos solapados que van del vino al rosa.
- * Cada segmento monta 14 px sobre el anterior con su borde izquierdo redondeado. */
+/* cinta — toda la barra hecha de segmentos que parecen montar unos sobre otros:
+ *   izquierda  insignia テト → espacios → ventana activa
+ *   centro     fecha → hora
+ *   derecha    brillo → Bluetooth → volumen → red → batería, del vino profundo al rubor
+ * A los lados de la cinta de estado van dos orbes: la bandeja y la energía.
+ *
+ * CÓMO ESTÁ HECHO EL SOLAPADO (no volver a los márgenes negativos):
+ * ningún segmento dibuja fuera de su caja. La caja de cada segmento empieza con una franja
+ * de 32 px pintada con el color del segmento anterior; encima va la etiqueta, separada 18 px
+ * del borde (`margin-left`) y con el borde izquierdo redondeado. En esos 18 px cae su sombra,
+ * una `box-shadow` normal (exterior) que sigue la curva y se desvanece: parece que monta
+ * sobre el vecino, pero todo ocurre dentro de su propia caja. (Son 18 y no menos porque la
+ * sombra alcanza eso: con 10 px, su cola caía en la caja del vecino y se borraba cada vez
+ * que este se repintaba solo, al pasar el cursor por la insignia o al cambiar el volumen.)
+ * Con `margin-left` negativo un segmento invadía la caja del vecino, y waybar repinta caja a
+ * caja: al cambiar de escritorio asomaba la insignia rosa bajo los espacios, y al silenciar
+ * el volumen el borde redondeado de la red desaparecía. Y con la sombra puesta en el segmento
+ * de la izquierda (`inset`) quedaba un corte recto entre los dos en vez del desvanecido.
+ * Por lo mismo, los colores de la cinta de estado van por POSICIÓN (contando desde el final)
+ * y no por módulo: la caja de un segmento no sabe qué módulo tiene a su izquierda, pero sí
+ * qué posición ocupa. */
 @import "comun.css";
 
-#cinta, #reloj { border-radius: 14px; }
+/* Escala de la cinta de estado (los dos primeros pasos oscurecen el vino de la paleta) */
+@define-color paso1 #5e1a30;
+@define-color paso2 #84243f;
+@define-color paso3 @wine;
+@define-color paso4 @crimson;
+@define-color sombra alpha(black, 0.5);
 
-#pulseaudio, #network, #battery, #clock {
+/* ── Forma de los segmentos ────────────────────── */
+/* Con otro segmento a su derecha: redondeado a la izquierda y recto a la derecha. El hueco
+ * derecho lo ponen sobre todo los 18 px de separación del siguiente, pero su sombra oscurece
+ * los últimos 10: los 4 px de relleno dejan a los dos lados de la etiqueta el mismo claro */
+#custom-teto, #workspaces, #clock.fecha,
+#cinta > * > label {
     border-radius: 14px 0 0 14px;
-    padding: 0 28px 0 16px;
+    padding: 0 4px 0 16px;
     font-weight: 700;
 }
-
-/* Derecha: vino → carmesí → rosa */
-#pulseaudio {
-    background: @wine;
-    color: @bright;
-}
-#network {
-    background: @crimson;
-    color: @bg;
-    margin-left: -14px;
-}
-#battery {
-    background: linear-gradient(to right, @rose, @blush);
-    color: @bg;
-    margin-left: -14px;
-    padding-right: 16px;
+/* Último de su cinta: redondeado entero */
+#clock,
+#cinta > *:last-child > label {
     border-radius: 14px;
+    padding: 0 16px;
+    font-weight: 700;
 }
-#pulseaudio.muted { color: alpha(@bright, 0.55); }
-#battery.critical:not(.charging) {
-    background: @bright;
-    color: @crimson;
-    animation: alerta 0.9s ease-in-out infinite alternate;
+/* Los que montan sobre otro: 18 px de separación y la sombra hacia la izquierda. El
+ * desplazamiento y la contracción (negativa) dejan la sombra solo a ese lado */
+#workspaces, #window label, #clock,
+#cinta > * > label {
+    margin-left: 18px;
+    box-shadow: -8px 0 6px -4px @sombra;
+}
+/* En los redondeados enteros la sombra se recoge más: con los valores de arriba llega por
+ * debajo hasta el otro extremo y asoma, muy tenue, por las esquinas de la derecha */
+#window label, #clock,
+#cinta > *:last-child > label { box-shadow: -12px 0 6px -8px @sombra; }
+/* El primero de la cinta de estado no tiene a nadie a su izquierda */
+#cinta > *:first-child > label { margin-left: 0; box-shadow: none; }
+
+/* ── Izquierda: insignia → espacios → ventana ──── */
+/* El degradado de la insignia va en horizontal para que acabe en un color liso, el rubor:
+ * con ese mismo color sigue el fondo del grupo bajo las esquinas de los espacios
+ * (`sway/workspaces` no tiene caja propia donde pintarlo) */
+/* Sin relleno derecho: tras ella hay 18 px de rubor y no los 10 claros de los demás */
+#custom-teto {
+    background: linear-gradient(to right, @crimson, @rose 60%, @blush);
+    padding: 0 0 0 18px;
+}
+#custom-teto:hover { padding: 0 0 0 22px; }
+/* La franja de rubor solo llega hasta donde los espacios ya son opacos (su borde redondeado
+ * acaba unos 32 px después de la insignia, que mide unos 44): si siguiera más allá, con un
+ * solo espacio y sin ventanas asomaría por las esquinas derechas de la píldora.
+ * Va como un bloque de color con tamaño y posición, no como degradado de cuatro paradas
+ * (`transparent 30px, @blush 30px, @blush 90px, transparent 90px`): GTK calcula la tercera
+ * parada sumando, y con ciertos anchos del grupo (3 o 9 espacios, algunos títulos) el
+ * redondeo la deja detrás de la cuarta; entonces el rubor rellena todo el grupo */
+#pista {
+    background-image: image(@blush);
+    background-repeat: no-repeat;
+    background-size: 60px 100%;
+    background-position: 30px 0;
+}
+#workspaces {
+    background: @bg;
+    border: none;
+    padding: 0 2px 0 8px;
+}
+/* El título: la caja continúa los espacios y la etiqueta redondeada va encima */
+#window { background: linear-gradient(to right, @bg 32px, transparent 32px); }
+#window label {
+    background: mix(@bg, @crimson, 0.20);
+    color: @fg;
+    border-radius: 14px;
+    padding: 0 18px 0 16px;
+    font-weight: 600;
+}
+/* Sin ventanas en el espacio: el título desaparece y los espacios cierran la cinta */
+window#waybar.empty #window, window#waybar.empty #window label {
+    background: transparent;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+window#waybar.empty #workspaces {
+    border-radius: 14px;
+    padding-right: 8px;
+    box-shadow: -12px 0 6px -8px @sombra;
 }
 
-/* Centro: fecha oscura + hora en degradado */
+/* ── Centro: fecha oscura → hora en degradado ──── */
 #clock.fecha {
-    background: alpha(@bg, 0.94);
+    background: @bg;
     color: @fg;
+    font-size: 13px;
     font-weight: 600;
     margin-left: 0;
+    box-shadow: none;
 }
 #clock {
     background: linear-gradient(to right, @crimson, @rose 70%, @blush);
     color: @bg;
     font-size: 14px;
     font-weight: 900;
-    margin-left: -14px;
-    padding-right: 18px;
-    border-radius: 14px;
+    padding: 0 18px 0 16px;
 }
-#clock.fecha { font-size: 13px; border-radius: 14px 0 0 14px; padding: 0 28px 0 16px; }
+#clock.fecha { padding: 0 4px 0 16px; }
+/* La caja de la hora continúa la fecha */
+#reloj > *:last-child { background: linear-gradient(to right, @bg 32px, transparent 32px); }
+
+/* ── Derecha: cinta de estado ──────────────────── */
+/* Colores por posición, contando desde el final: el último siempre es el rubor y hacia la
+ * izquierda se va oscureciendo. Si un equipo no tiene brillo o Bluetooth, la escala
+ * simplemente empieza un paso más tarde */
+#cinta > *:nth-last-child(5) > label { background: @paso1; color: @bright; }
+#cinta > *:nth-last-child(4) > label { background: @paso2; color: @bright; }
+#cinta > *:nth-last-child(3) > label { background: @paso3; color: @bright; }
+#cinta > *:nth-last-child(2) > label { background: @paso4; color: @bg; }
+#cinta > *:last-child > label { background: linear-gradient(to right, @rose, @blush); color: @bg; }
+/* Cajas: los primeros 32 px llevan el color del segmento anterior */
+#cinta > *:nth-last-child(4) { background: linear-gradient(to right, @paso1 32px, transparent 32px); }
+#cinta > *:nth-last-child(3) { background: linear-gradient(to right, @paso2 32px, transparent 32px); }
+#cinta > *:nth-last-child(2) { background: linear-gradient(to right, @paso3 32px, transparent 32px); }
+#cinta > *:last-child { background: linear-gradient(to right, @paso4 32px, transparent 32px); }
+/* El primero no tiene a nadie a su izquierda */
+#cinta > *:first-child { background: none; }
+
+/* Estados (con `#cinta` delante para ganar a las reglas por posición) */
+/* El icono ya cambia con el estado; la atenuación es suave para que el texto siga leyéndose */
+#cinta #bluetooth.off, #cinta #bluetooth.disabled { color: alpha(@bright, 0.7); }
+#cinta #bluetooth.connected { color: @blush; }
+#cinta #pulseaudio.muted { color: alpha(@bright, 0.85); }
+#cinta #battery.warning:not(.charging) { background: @yellow; }
+/* Crítica: late entre crema y amarillo, con el texto oscuro (legible sobre los dos) */
+#cinta #battery.critical:not(.charging) {
+    background: @bright;
+    color: @bg;
+    animation: critica 0.9s ease-in-out infinite alternate;
+}
+@keyframes critica {
+    from { background-color: @bright; }
+    to   { background-color: @yellow; }
+}
+
+/* ── Orbes: bandeja, energía, no molestar ──────── */
+/* Con el mismo borde vino que las islas de los otros diseños: sin él, sobre un fondo oscuro
+ * los orbes casi desaparecen */
+#bandeja, #custom-energia, #custom-silencio, #mpris.playing, #mpris.paused {
+    border: 1px solid alpha(@wine, 0.55);
+}
+#bandeja {
+    border-radius: 18px;
+    padding: 0;
+}
+#custom-flecha { min-width: 36px; padding: 0; }
+#tray { padding: 0 4px 0 12px; }
+
+#custom-energia, #custom-silencio {
+    min-width: 36px;
+    padding: 0;
+    border-radius: 18px;
+    font-size: 16px;
+    background: alpha(@bg, 0.94);
+    color: @crimson;
+    transition: background 200ms ease, color 200ms ease;
+}
+#custom-energia:hover {
+    background: linear-gradient(135deg, @crimson, @rose);
+    color: @bg;
+}
+#custom-silencio.activo { background: @yellow; color: @bg; }
+
+/* ── Música ────────────────────────────────────── */
+/* Solo con clase de estado: con un reproductor detenido waybar deja la etiqueta vacía a la
+ * vista y quedaría una pastilla hueca */
+#mpris.playing, #mpris.paused {
+    background: alpha(@bg, 0.94);
+    color: @fg;
+    border-radius: 14px;
+    padding: 0 16px;
+    font-weight: 600;
+}
+#mpris.paused { color: @dim; }

@@ -1,0 +1,35 @@
+[Icon Theme]
+Name=Teto
+Comment=重音テト × Gruvbox: carpetas carmesí sobre Adwaita
+Example=folder
+Inherits=Adwaita,hicolor
+
+Directories=scalable/places,scalable/devices,scalable/status,scalable/apps
+
+[scalable/places]
+Context=Places
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/devices]
+Context=Devices
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/status]
+Context=Status
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/apps]
+Context=Applications
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
