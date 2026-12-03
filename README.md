@@ -156,6 +156,26 @@ menú y con clic derecho bloquea; la rueda sobre brillo o volumen los ajusta.
 | `neon` | Píldoras de cristal oscuro con contorno y texto luminosos |
 | `islas` | El diseño original: islas sobrias con iconos clásicos |
 
+## Prompt de zsh
+
+Tema propio de oh-my-zsh (`zsh/teto.zsh-theme`): el marco `╭─ … ╰─ ♪` de fastfetch, la insignia
+`テト` de la barra y notación musical para git y los errores.
+
+![Prompt de zsh](zsh/vista-previa.png)
+
+| Símbolo | Significado |
+|---|---|
+| `♫ rama` | Rama de git; `♮` si está limpia |
+| `+` `!` `?` `✘` `»` `=` `≡` | Preparado, modificado, sin seguimiento, borrado, renombrado, en conflicto, stash |
+| `♯` / `♭` tras la rama | Commits por subir / por bajar |
+| `♪` / `♭` al inicio | La orden anterior salió bien / falló |
+| `♭ N` a la derecha | Código de error; si la orden no existe, además `君は実に馬鹿だな` |
+| `♩ 2.3s` | Duración de la orden (si tardó 2 s o más) |
+| `⬢ nombre` | Estás dentro de un contenedor (distrobox/toolbox) |
+
+Ajustes opcionales en `~/.zshrc.local`: `TETO_PROMPT_COMPACTO=1` (una sola línea) y
+`TETO_PROMPT_FRASE=0` (sin la frase).
+
 ### Gestos del touchpad (3 dedos)
 
 | Gesto | Acción |

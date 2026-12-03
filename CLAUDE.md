@@ -309,6 +309,20 @@ Nacerán flotantes, y `Super+Shift+Espacio` las devuelve. Detalles que ya costar
 qué falta. El `.zshrc` carga además `~/.config/ghostty/shell/teto.zsh` (colores de fzf y man, del
 repo GhosttyTheme) y `~/.zshrc.local` para ajustes no versionados.
 
+El prompt (`zsh/teto.zsh-theme`) es propio: marco `╭─ … ╰─ ♪` como el de fastfetch, insignia `テト`
+con degradado por celda y notación musical (`♫` rama, `♮` limpio, `♯`/`♭` por subir/bajar, `♭` si la
+orden falló). El usuario rechazó un prompt de segmentos tipo powerline por «genérico»: no vuelvas a
+ese estilo. Detalles que no se ven a simple vista:
+
+- oh-my-zsh calcula git en segundo plano y solo lo activa si `PROMPT` contiene el texto literal
+  `$(git_prompt_info)`; por eso la ruta y la parte derecha se arman en el gancho `precmd`, pero esa
+  llamada se deja escrita tal cual.
+- No metas `%F{…}` dentro de `${var:+…}`: la llave de cierre corta la expansión. Arma el texto en
+  `precmd` y usa una variable simple.
+- Para probarlo no basta `zsh -i -c`: sin editor de línea no llegan los resultados asíncronos de
+  git, y si se le inyectan todas las órdenes de golpe tampoco. Hay que teclearlas con pausas en un
+  pty dentro de una terminal real y capturar esa ventana (ver «Verificación»).
+
 Un paquete recién añadido con `rpm-ostree` no existe hasta reiniciar, pero se puede probar antes
 montando el `/usr` del despliegue pendiente:
 `bwrap --bind / / --ro-bind /ostree/deploy/fedora/deploy/<hash>.0/usr /usr --dev-bind /dev /dev --proc /proc /usr/bin/zsh -i -c '…'`.
@@ -458,7 +472,23 @@ Para rofi: `rofi -dump-theme >/dev/null`. Para GTK: lanzar la aplicación desde 
 «Theme parsing» en stderr.
 
 Los cambios visuales se comprueban con una captura (`grim [-g "x,y WxH"] archivo.png`) y leyendo
-la imagen.
+la imagen. La barra está siempre a la vista, pero **no captures a ciegas una zona de la pantalla
+para ver una ventana de prueba**: el usuario sigue trabajando, puede cambiar de espacio y la
+captura se lleva otra ventana suya. Para ventanas de prueba usa una salida virtual, que además no
+le roba el foco:
+
+```bash
+swaymsg create_output                                   # crea HEADLESS-1
+swaymsg output HEADLESS-1 pos 10000 0 res 1100x760
+swaymsg 'assign [app_id="teto.prueba"] output HEADLESS-1'
+swaymsg 'no_focus [app_id="teto.prueba"]'
+ghostty --class=teto.prueba -e … &                      # la ventana nace en la salida virtual
+grim -o HEADLESS-1 captura.png
+swaymsg output HEADLESS-1 unplug; swaymsg reload        # el reload borra las reglas temporales
+```
+
+Un proceso lanzado por el agente hereda `SHELL` de su propio entorno, que puede no ser el shell
+actual del usuario; para probar zsh en Ghostty lánzalo explícitamente (`-e zsh` o `SHELL=/usr/bin/zsh`).
 
 Sin el equipo delante (p. ej. en un contenedor) casi todo se puede ver igual con sway sin
 pantalla: `WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 dbus-run-session
