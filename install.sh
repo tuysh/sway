@@ -18,6 +18,11 @@ enlazar() {  # enlazar <origen> <destino>  (un archivo propio en el destino se g
 # Fuente con iconos para la barra
 "$REPO/scripts/fuentes.sh"
 
+# Cursor Bibata Modern Ice: sway (40-apariencia.conf), GTK (modo-oscuro.sh) y, para las
+# aplicaciones X11, el tema «default» que hereda de él
+"$REPO/scripts/cursor.sh"
+enlazar "$REPO/cursor/index.theme" "$DATA/icons/default/index.theme"
+
 # Sway: fragmentos en config.d (los incluye /etc/sway/config)
 # 50-swayfx.conf solo si el compositor es SwayFX (ver scripts/swayfx.sh)
 for f in "$REPO"/config.d/*.conf; do

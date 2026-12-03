@@ -65,9 +65,11 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
   sway metería en el mosaico, y los diálogos que no dicen de qué ventana salen (el «Renombrar»
   de Thunar): las que nacen muy pequeñas, o pequeñas junto a otra ventana más grande de la misma
   aplicación.
-- `scripts/modo-oscuro.sh` — modo oscuro, tema de iconos y fuente monoespaciada (gsettings).
+- `scripts/modo-oscuro.sh` — modo oscuro, tema de iconos, cursor y fuente monoespaciada (gsettings).
 - `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.
 - `scripts/fuentes.sh` — instala JetBrainsMono Nerd Font en `~/.local/share/fonts`.
+- `scripts/cursor.sh` y `cursor/index.theme` — cursor Bibata Modern Ice en
+  `~/.local/share/icons` (sway, GTK y, con el tema `default`, las aplicaciones X11).
 
 ![Lanzador](capturas/lanzador.png)
 

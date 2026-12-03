@@ -49,6 +49,7 @@ aquí cambia la config viva; basta `swaymsg reload`. Destinos:
 | `rofi/` | `~/.config/rofi/` |
 | `gtk/gtk-N.0.css` | `~/.config/gtk-N.0/gtk.css` |
 | `iconos/Teto/` (carpeta entera) | `~/.local/share/icons/Teto` |
+| `cursor/index.theme` | `~/.local/share/icons/default/index.theme` (el cursor lo descarga `scripts/cursor.sh` en `~/.local/share/icons/Bibata-Modern-Ice`) |
 | `fondos/*.png` | `~/.local/share/backgrounds/` |
 | `swaylock/config`, `swaynag/config`, `dunst/dunstrc`, `mako/config` | `~/.config/<programa>/` |
 | `scripts/bloquear.sh`, `scripts/notificaciones.sh`, `scripts/emergentes.py` | `~/.config/sway/` (los llaman los atajos y `45-flotantes.conf`) |
@@ -100,6 +101,15 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
   `margin-left/right` de `waybar/comun.jsonc`. Los mismos números se repiten en `install.sh`.
 - **Terminal desplegable:** el `app_id` `teto.desplegable` aparece en el atajo y en la regla
   `for_window` de `45-flotantes.conf` (Ghostty exige un `--class` con formato `a.b`).
+- **Cursor:** Bibata Modern Ice a 24 px. `scripts/cursor.sh` descarga una versión fija
+  (`VERSION`, comprobada con `SHA256`) en `~/.local/share/icons`, salvo que ya esté (también
+  en el sistema, paquete `bibata-cursor-themes`). El nombre y el tamaño se repiten en
+  `40-apariencia.conf` (`seat * xcursor_theme`, que además exporta `XCURSOR_THEME`/`XCURSOR_SIZE`
+  a lo que lanza sway), `scripts/modo-oscuro.sh` (`gsettings` y `settings.ini`, para GTK) y
+  `cursor/index.theme` (tema `default`, para X11). Las aplicaciones ya abiertas no cambian de
+  cursor hasta reiniciarlas. El inicio de sesión (SDDM) no lo usa: el usuario `sddm` no ve
+  `~/.local/share/icons`. En sway sin pantalla no se dibuja el cursor (no hay ratón), así que
+  no sale en las capturas.
 - **Fuente:** waybar, rofi y sway usan «JetBrainsMono Nerd Font», instalada por `scripts/fuentes.sh`
   en `~/.local/share/fonts`. Sin ella los iconos de la barra salen como cuadros.
 - **Atajos:** `README.md` tiene la tabla completa de atajos; actualízala al cambiar un `bindsym`.
