@@ -8,16 +8,23 @@ Google», Firefox (y Chromium, y las aplicaciones Electron) crea una ventana con
 y el mismo formato de título que cualquier otra, sin nada que diga «soy un diálogo». No hay
 regla `for_window` que la distinga, y sway la mete en el mosaico.
 
-Lo único que la delata es el tamaño con el que nace, que sway guarda como tamaño «natural»
+Lo mismo pasa con muchos diálogos que la aplicación abre sin decir de qué ventana salen (el
+«Renombrar» de Thunar, sus avisos de progreso): sway solo hace flotar por su cuenta los que
+tienen ventana padre.
+
+Lo único que los delata es el tamaño con el que nacen, que sway guarda como tamaño «natural»
 (campo `geometry` del árbol) aunque la ventana esté en mosaico. Una ventana nueva es emergente
-si cumple las dos condiciones:
+si:
 
-- nace pequeña para el espacio (menos del 60 % del ancho y del 90 % del alto), y
-- la misma aplicación ya tiene abierta otra ventana bastante más grande (la que la abrió).
+- nace muy pequeña (menos del 40 % del ancho y del alto del espacio): ninguna ventana
+  principal nace así, los diálogos sí; o bien
+- nace pequeña (menos del 60 % del ancho y del 90 % del alto) y la misma aplicación ya tiene
+  abierta otra ventana bastante más grande (la que la abrió).
 
-La segunda hace falta porque muchas aplicaciones abren cada ventana nueva con un tamaño por
-defecto pequeño (foot, 700×500): una segunda terminal nace igual que la primera y se queda en
-el mosaico, mientras que una emergente nace más pequeña que la ventana de la que sale.
+La segunda condición hace falta porque muchas aplicaciones abren cada ventana nueva con un
+tamaño por defecto pequeño (foot, 700×500): una segunda terminal nace igual que la primera y
+se queda en el mosaico, mientras que una emergente nace más pequeña que la ventana de la que
+sale.
 
 Lo lanza `config.d/45-flotantes.conf` con `exec_always`. Habla con sway por su socket (el
 protocolo de i3), sin dependencias. Se apaga solo cuando sway se cierra.
@@ -33,11 +40,14 @@ import struct
 import sys
 import time
 
-# Una ventana es «emergente» si nace con menos de esta fracción del ancho Y del alto del espacio.
-# Media pantalla en mosaico mide casi todo el alto (o todo el ancho), así que no entra.
+# Una ventana que nace con menos de esta fracción del ancho Y del alto del espacio es siempre
+# emergente (un diálogo de 300×129, como el «Renombrar» de Thunar)
+MUY_PEQUENA = 0.40
+# Una que nace con menos de esta fracción del ancho Y del alto lo es si otra ventana de la misma
+# aplicación tiene al menos MAYOR veces su área. Media pantalla en mosaico mide casi todo el alto
+# (o todo el ancho), así que no entra.
 ANCHO_MAX = 0.60
 ALTO_MAX = 0.90
-# ...y si otra ventana de la misma aplicación tiene al menos este múltiplo de su área
 MAYOR = 1.5
 # Aplicaciones a las que no tocar nunca (expresión regular sobre el app_id o la clase de X11)
 IGNORAR = re.compile(r"^teto\.")
@@ -153,6 +163,8 @@ def es_emergente(ventana, espacio, hermanas):
     ancho, alto = g.get("width", 0), g.get("height", 0)
     if not ancho or not alto or not espacio:
         return False
+    if ancho < espacio["width"] * MUY_PEQUENA and alto < espacio["height"] * MUY_PEQUENA:
+        return True
     if not (ancho < espacio["width"] * ANCHO_MAX and alto < espacio["height"] * ALTO_MAX):
         return False
     return any(area(h) >= MAYOR * ancho * alto for h in hermanas)

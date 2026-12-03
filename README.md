@@ -62,7 +62,8 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
   y de notificaciones.
 - `scripts/emergentes.py` — hace flotantes las ventanas emergentes que las aplicaciones abren
   como ventanas normales (el «Iniciar sesión con Google» de Firefox, Chromium o Electron) y que
-  sway metería en el mosaico: las que nacen pequeñas junto a otra ventana más grande de la misma
+  sway metería en el mosaico, y los diálogos que no dicen de qué ventana salen (el «Renombrar»
+  de Thunar): las que nacen muy pequeñas, o pequeñas junto a otra ventana más grande de la misma
   aplicación.
 - `scripts/modo-oscuro.sh` — modo oscuro, tema de iconos y fuente monoespaciada (gsettings).
 - `zsh/` y `scripts/zsh.sh` — zsh como shell por defecto, oh-my-zsh y prompt con tema Teto.

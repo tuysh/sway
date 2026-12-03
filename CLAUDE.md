@@ -239,8 +239,9 @@ enumera. Se lanza también con `Super+Shift+W` y con clic derecho en la insignia
 Sway ya hace flotar por su cuenta las ventanas que se declaran diálogo: en Wayland, las que
 tienen ventana padre o tamaño fijo (mínimo = máximo); en X11, las modales, las de tamaño fijo y
 las de tipo dialog/utility/toolbar/splash. `45-flotantes.conf` añade reglas por `window_role`,
-`window_type` y `app_id`. Se escapan las que se crean como ventanas normales. El caso típico es
-el del navegador: una emergente abierta por una página (`window.open`: el «Iniciar sesión con Google») llega a
+`window_type` y `app_id`. Se escapan las que se crean como ventanas normales: diálogos que la
+aplicación abre sin ventana padre (el «Renombrar» de Thunar, de 300×129, y sus avisos de
+progreso) y las emergentes del navegador. Una emergente abierta por una página (`window.open`: el «Iniciar sesión con Google») llega a
 sway como una ventana más de Firefox: mismo `app_id` (`org.mozilla.firefox` en Fedora, `firefox`
 en el binario de Mozilla), título con el mismo formato (`<página> — Mozilla Firefox`), sin
 padre ni tipo de diálogo. Ninguna regla `for_window` la distingue, y una regla por título
@@ -253,20 +254,25 @@ copia, etc.).
 
 `scripts/emergentes.py` (lanzado con `exec_always` desde `45-flotantes.conf`) escucha los
 eventos `window` por el socket de sway, sin dependencias, y hace flotante la ventana nueva de
-**cualquier aplicación** si cumple dos condiciones:
+**cualquier aplicación** en cualquiera de estos dos casos:
 
-1. Nace con menos del 60 % del ancho **y** del 90 % del alto del espacio (`ANCHO_MAX`,
-   `ALTO_MAX`). En mosaico, media pantalla ocupa casi todo el alto o todo el ancho.
-2. La misma aplicación (mismo `app_id`, o clase en X11) ya tiene otra ventana con al menos 1,5
-   veces su área (`MAYOR`): la que la abrió. Sin esta condición flotaría toda ventana que
-   nace con un tamaño por defecto pequeño (foot nace a 700×500): una segunda terminal nace
-   igual que la primera y se queda en el mosaico. Esto también evita que la primera ventana
-   de un navegador nazca flotante.
+1. **Muy pequeña:** nace con menos del 40 % del ancho **y** del alto del espacio
+   (`MUY_PEQUENA`). Así nacen los diálogos; una ventana principal no (foot, 700×500, pasa del
+   40 % de alto en 1080p, y más con escala). Recoge los diálogos sin padre aunque la
+   aplicación no tenga otra ventana (Thunar en modo demonio).
+2. **Pequeña y con ventana de origen:** nace con menos del 60 % del ancho y del 90 % del alto
+   (`ANCHO_MAX`, `ALTO_MAX`; en mosaico, media pantalla ocupa casi todo el alto o todo el
+   ancho), **y** la misma aplicación (mismo `app_id`, o clase en X11) ya tiene otra ventana con
+   al menos 1,5 veces su área (`MAYOR`): la que la abrió. Sin esta condición flotaría toda
+   ventana que nace con un tamaño por defecto pequeño: una segunda terminal nace igual que la
+   primera y se queda en el mosaico. Esto también evita que la primera ventana de un
+   navegador nazca flotante.
 
-`IGNORAR` (expresión regular sobre `app_id` o clase) excluye aplicaciones. El caso que falla:
-una aplicación cuya ventana nueva normal nace bastante más pequeña que otra ya abierta (p. ej.
-un navegador cuya última ventana usada fue un cuarto de pantalla, con otra grande abierta).
-Esa ventana nacerá flotante, y `Super+Shift+Espacio` la devuelve. Detalles que ya costaron:
+`IGNORAR` (expresión regular sobre `app_id` o clase) excluye aplicaciones. Los casos que
+fallan: una aplicación cuya ventana principal nace por debajo del 40 % (kitty por defecto,
+640×400), o cuya ventana nueva normal nace bastante más pequeña que otra ya abierta (un
+navegador cuya última ventana usada fue un cuarto de pantalla, con otra grande abierta).
+Nacerán flotantes, y `Super+Shift+Espacio` las devuelve. Detalles que ya costaron:
 
 - Hacer flotar la ventana en el mismo instante en que nace la deja con el tamaño de mosaico
   (todavía está contestando a esa orden de tamaño): por eso `flotar()` comprueba poco después
@@ -279,7 +285,11 @@ Esa ventana nacerá flotante, y `Super+Shift+Espacio` la devuelve. Detalles que 
   umbrales.
 - Sway no da por IPC la ventana padre ni el `transient_for` de X11: por eso todo sale del tamaño.
 - Para probarlo sin navegador: `foot -a app --window-size-pixels=1600x1000` y luego
-  `foot -a app --window-size-pixels=500x600` (la segunda flota; con un solo `foot` no).
+  `foot -a app --window-size-pixels=500x600` (la segunda flota; con un solo `foot` no). El
+  «Renombrar» de Thunar se abre sin teclado con `gdbus call --session --dest
+  org.xfce.FileManager --object-path /org/xfce/FileManager --method
+  org.xfce.FileManager.RenameFile "file:///ruta/archivo" "" ""` (con `thunar --daemon` en
+  marcha). En sway sin pantalla, `wtype` y `swaymsg seat - cursor` no le llegan a Thunar.
 
 ### Zsh
 
