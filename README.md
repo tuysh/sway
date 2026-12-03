@@ -37,8 +37,8 @@ como `.bak.<fecha>`. Las aplicaciones GTK abiertas (Thunar, etc.) toman el tema 
 - `rofi/` — tema del lanzador (con el estandarte 重音テト a la izquierda) y menú de energía
   (`energia.sh`).
 - `gtk/` — tema Teto sobre Adwaita oscuro para Thunar y el resto de aplicaciones GTK3/GTK4.
-- `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo, discos y Bluetooth (bandeja y
-  aplicación de blueman) en la paleta; el resto se hereda de Adwaita. Se regenera con
+- `iconos/Teto/` — tema de iconos: carpetas, papelera, equipo, discos, Bluetooth (bandeja y
+  aplicación de blueman) y el programa genérico (reserva de rofi) en la paleta; el resto se hereda de Adwaita. Se regenera con
   `python3 iconos/generar.py`.
 - `sddm/teto/` y `scripts/login.sh` — pantalla de inicio de sesión, «la partitura en blanco»: un
   pentagrama cruza la pantalla y se abre en el centro, donde va tu foto de perfil como la primera

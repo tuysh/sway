@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Genera el tema de iconos «Teto»: carpetas carmesí→rosa sobre Adwaita.
 
-Solo redibuja carpetas, hogar, escritorio, papelera, equipo, discos y Bluetooth (blueman); el resto (iconos simbólicos,
-aplicaciones, tipos de archivo) se hereda de Adwaita. Ejecutar tras cambiar algo:
+Solo redibuja carpetas, hogar, escritorio, papelera, equipo, discos, Bluetooth (blueman) y el icono de programa
+genérico; el resto (iconos simbólicos, aplicaciones, tipos de archivo) se hereda de Adwaita. Ejecutar tras cambiar algo:
     python3 iconos/generar.py
 """
 from pathlib import Path
@@ -178,6 +178,16 @@ def bluetooth_app():
     )
 
 
+def ejecutable():
+    """Programa sin icono propio (el de reserva de rofi, y los ejecutables en Thunar): la ficha de bluetooth_app
+    con el prompt ❯_ de equipo(). Adwaita ya no tiene este icono a color, solo el simbólico."""
+    return svg(
+        '<rect x="14" y="18" width="100" height="100" rx="26" fill="url(#fondo)"/>',
+        '<rect x="14" y="10" width="100" height="100" rx="26" fill="url(#frente)"/>',
+        f'<g {S(11)}><path d="M40 42l18 18-18 18"/><path d="M66 80h22"/></g>',
+    )
+
+
 def limpiar(carpeta):
     carpeta.mkdir(parents=True, exist_ok=True)
     for viejo in carpeta.glob("*.svg"):
@@ -219,6 +229,8 @@ def main():
     limpiar(APPS)
     for nombre in ("blueman", "blueman-device", "preferences-system-bluetooth"):
         (APPS / f"{nombre}.svg").write_text(bluetooth_app())
+    # rofi lo usa de reserva (`fallback-icon` en rofi/config.rasi) para las entradas sin icono
+    (APPS / "application-x-executable.svg").write_text(ejecutable())
     print(f"{len(list(TEMA.glob('*/*.svg')))} iconos en {TEMA}")
 
 

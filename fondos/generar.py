@@ -26,6 +26,11 @@ CARMESI, ROSA, RUBOR, VINO = (232, 74, 111), (244, 112, 142), (242, 166, 200), (
 CREMA, ATENUADO = (251, 241, 199), (168, 153, 132)
 # Centro del retrato en la pantalla de inicio (fracción del ancho y del alto): ver login()
 LOGIN_CENTRO = (0.5, 0.47)
+# Radio de la etiqueta del vinilo del bloqueo, a 1080 px de alto. Dentro va el anillo de
+# swaylock (swaylock/config: indicator-radius 88 + la mitad de indicator-thickness 8 = 92 px),
+# que no se escala con el fondo: en 1280×720 lógicos (1080p a escala 1,5, o 1440p a 2) el
+# fondo se reduce a 2/3 y la etiqueta queda en 113 px, todavía holgada
+ETIQUETA = 170
 
 
 def fuente(patron, tam):
@@ -202,16 +207,19 @@ def login():
             if alfa:
                 d.line([(x, y), (x + 4, y)], fill=col + (alfa,), width=max(1, int(2 * K)))
 
-    # clave de sol (o una nota, si no hay ninguna fuente con ese símbolo) y compás 04/01
+    # clave de sol (o una nota, si no hay ninguna fuente con ese símbolo) y compás 04/01. El
+    # primer compás comparte sitio con los dos, y su silencio, con el retrato vecino de SDDM
+    # justo detrás de la barra: van lo más a la izquierda que permite el recorte en 3:2
+    clave_x, compas_x = 240 * K, 370 * K
     clave = fuente_con("\U0001D11E", 205)
     cifras = fuente("Noto Serif CJK JP:bold", 48)
     if clave:
-        d.text((300 * K, cy + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
+        d.text((clave_x, cy + 1.1 * sep), "\U0001D11E", font=clave, fill=CARMESI + (215,), anchor="ms")
     else:
-        d.text((300 * K, cy + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 150),
+        d.text((clave_x, cy + sep), "♪", font=fuente("Noto Sans CJK JP:bold", 150),
                fill=CARMESI + (215,), anchor="ms")
-    d.text((430 * K, cy - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
-    d.text((430 * K, cy + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
+    d.text((compas_x, cy - sep), "04", font=cifras, fill=ROSA + (220,), anchor="mm")
+    d.text((compas_x, cy + sep), "01", font=cifras, fill=ROSA + (220,), anchor="mm")
 
     # barras de compás y un silencio de redonda en los compases de los lados. Nada importante
     # va cerca de los bordes: SDDM recorta el fondo en pantallas que no son 16:9 (en 3:2 se
@@ -220,7 +228,7 @@ def login():
     for x in barras:
         d.line([(x, arriba), (x, arriba + 4 * sep)], fill=RUBOR + (int(80 * presencia(x)),),
                width=max(1, int(2 * K)))
-    for x in ((465 * K + barras[0]) / 2, (barras[1] + barras[2]) / 2):
+    for x in ((compas_x + 35 * K + barras[0]) / 2, (barras[1] + barras[2]) / 2):
         d.rectangle([x - 20 * K, arriba + sep, x + 20 * K, arriba + sep * 1.5], fill=ATENUADO + (130,))
 
     brillo = capa.filter(ImageFilter.GaussianBlur(6 * K))
@@ -252,15 +260,15 @@ def bloqueo():
     capa = Image.new("RGBA", (W * 2, H * 2))
     d = ImageDraw.Draw(capa)
     rng = random.Random(401)
-    r = 150 * K
+    r = (ETIQUETA + 8) * K
     while r < 452 * K:
         mezcla = rng.random()
         col = tuple(int(VINO[c] + (CARMESI[c] - VINO[c]) * mezcla) for c in range(3))
         alfa = rng.choice((26, 34, 34, 44, 44, 60, 92))
         d.ellipse([cx - 2 * r, cy - 2 * r, cx + 2 * r, cy + 2 * r], outline=col + (alfa,), width=2)
         r += rng.choice((5, 6, 6, 7, 9, 14)) * K
-    # borde del disco y de la etiqueta (dentro de ella va el anillo de swaylock, radio 96)
-    for radio, color, alfa, ancho in ((455 * K, CARMESI, 150, 4), (142 * K, ROSA, 130, 3)):
+    # borde del disco y de la etiqueta (dentro de ella va el anillo de swaylock)
+    for radio, color, alfa, ancho in ((455 * K, CARMESI, 150, 4), (ETIQUETA * K, ROSA, 130, 3)):
         d.ellipse([cx - 2 * radio, cy - 2 * radio, cx + 2 * radio, cy + 2 * radio],
                   outline=color + (alfa,), width=ancho)
     capa = capa.resize((W, H), Image.LANCZOS)
@@ -272,7 +280,8 @@ def bloqueo():
     for angulo in (-52, 128):
         dr.pieslice(caja, angulo - 13, angulo + 13, fill=RUBOR + (34,))
     hueco = Image.new("L", (W, H), 255)
-    ImageDraw.Draw(hueco).ellipse([W / 2 - 142 * K, H / 2 - 142 * K, W / 2 + 142 * K, H / 2 + 142 * K], fill=0)
+    e = ETIQUETA * K
+    ImageDraw.Draw(hueco).ellipse([W / 2 - e, H / 2 - e, W / 2 + e, H / 2 + e], fill=0)
     reflejo.putalpha(ImageChops.multiply(reflejo.getchannel("A"), hueco))
     reflejo = reflejo.filter(ImageFilter.GaussianBlur(22 * K))
 

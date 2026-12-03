@@ -118,11 +118,14 @@ element normal.normal, element alternate.normal {
     text-color: @fg;
 }
 
+/* La barrita carmesí va en un borde recto: con el redondeo de 10 px a ese lado, el borde de
+ * 3 px se curvaba y hacía dos ganchos arriba y abajo */
 element selected.normal {
     background-image: linear-gradient(to right, #e84a6f55, #e84a6f22);
     text-color: @bright;
     border: 0 0 0 3px;
     border-color: @crimson;
+    border-radius: 0 10px 10px 0;
 }
 
 element normal.urgent, element alternate.urgent { text-color: @rose; }

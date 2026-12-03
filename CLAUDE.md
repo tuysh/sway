@@ -110,12 +110,14 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
 - **Fondos:** tres, uno por momento: `teto-login.png` (partitura en blanco; lo copia
   `scripts/login.sh` al tema de SDDM), `teto.png` (la canción sonando;
   `~/.local/share/backgrounds/teto.png` en `40-apariencia.conf`) y `teto-bloqueo.png` (vinilo en
-  pausa; `swaylock/config`). El vinilo va centrado porque el anillo de swaylock (radio 96) cae en
-  su etiqueta (radio 142): si cambia `indicator-radius`, revisa `bloqueo()` en
-  `fondos/generar.py`. El pentagrama del login se abre en `LOGIN_CENTRO` (0.5, 0.47), que es
-  donde `sddm/teto/Main.qml` pone el retrato (`cx`, `cy`: el 0.47 se repite allí); el fondo del
-  login no lleva firma porque SDDM lo recorta según la proporción de la pantalla: la escribe el
-  tema.
+  pausa; `swaylock/config`). El vinilo va centrado porque el anillo de swaylock (radio 88 +
+  grosor 8 = 92 px) cae en su etiqueta (`ETIQUETA`, 170 px en `fondos/generar.py`). El anillo
+  va en píxeles lógicos y el fondo se escala con la pantalla: en 1280×720 lógicos (1080p a
+  escala 1,5) la etiqueta queda en 113 px, así que tiene que sobrar holgura a 1080p; si cambia
+  `indicator-radius`, revisa `ETIQUETA`. El pentagrama del login se abre en `LOGIN_CENTRO`
+  (0.5, 0.47), que es donde `sddm/teto/Main.qml` pone el retrato (`cx`, `cy`: el 0.47 se repite
+  allí); el fondo del login no lleva firma porque SDDM lo recorta según la proporción de la
+  pantalla: la escribe el tema.
 - **Radios:** ventanas 12 px (`corner_radius`), rofi 16 px, notificaciones 14 px. Los
   `layer_effects` de `50-swayfx.conf` repiten el radio de cada capa para que el desenfoque y la
   sombra no asomen por las esquinas.
@@ -295,8 +297,9 @@ integrada (≥ 4.21). Cosas que ya costaron:
   (libadwaita ≥ 1.6) y `@define-color` (anteriores). GTK < 4.16 avisa de `:root` y lo ignora.
 
 `iconos/Teto/` es un tema de iconos que hereda de Adwaita y solo redibuja carpetas, hogar,
-escritorio, papelera, equipo, discos y Bluetooth. Los SVG los escribe `iconos/generar.py` (no los
-edites a mano). Thunar pide `go-home`, no `user-home`, para la carpeta personal del panel lateral.
+escritorio, papelera, equipo, discos, Bluetooth y `application-x-executable` (el icono de reserva
+de rofi: Adwaita ya solo lo tiene simbólico, y sin él las entradas sin icono dejan un hueco). Los
+SVG los escribe `iconos/generar.py` (no los edites a mano). Thunar pide `go-home`, no `user-home`, para la carpeta personal del panel lateral.
 No hay `icon-theme.cache`: GTK lee la carpeta directamente.
 
 Los iconos de la bandeja de la barra también salen de este tema: las aplicaciones mandan un

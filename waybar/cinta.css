@@ -29,12 +29,13 @@
 @define-color sombra alpha(black, 0.5);
 
 /* ── Forma de los segmentos ────────────────────── */
-/* Con otro segmento a su derecha: redondeado a la izquierda y recto a la derecha. No lleva
- * relleno derecho: el hueco lo ponen los 18 px de separación del siguiente */
+/* Con otro segmento a su derecha: redondeado a la izquierda y recto a la derecha. El hueco
+ * derecho lo ponen sobre todo los 18 px de separación del siguiente, pero su sombra oscurece
+ * los últimos 10: los 4 px de relleno dejan a los dos lados de la etiqueta el mismo claro */
 #custom-teto, #workspaces, #clock.fecha,
 #cinta > * > label {
     border-radius: 14px 0 0 14px;
-    padding: 0 0 0 16px;
+    padding: 0 4px 0 16px;
     font-weight: 700;
 }
 /* Último de su cinta: redondeado entero */
@@ -62,8 +63,12 @@
 /* El degradado de la insignia va en horizontal para que acabe en un color liso, el rubor:
  * con ese mismo color sigue el fondo del grupo bajo las esquinas de los espacios
  * (`sway/workspaces` no tiene caja propia donde pintarlo) */
-#custom-teto { background: linear-gradient(to right, @crimson, @rose 60%, @blush); }
-#custom-teto:hover { padding: 0 0 0 20px; }
+/* Sin relleno derecho: tras ella hay 18 px de rubor y no los 10 claros de los demás */
+#custom-teto {
+    background: linear-gradient(to right, @crimson, @rose 60%, @blush);
+    padding: 0 0 0 18px;
+}
+#custom-teto:hover { padding: 0 0 0 22px; }
 /* La franja de rubor solo llega hasta donde los espacios ya son opacos (su borde redondeado
  * acaba unos 32 px después de la insignia, que mide unos 44): si siguiera más allá, con un
  * solo espacio y sin ventanas asomaría por las esquinas derechas de la píldora.
@@ -120,7 +125,7 @@ window#waybar.empty #workspaces {
     font-weight: 900;
     padding: 0 18px 0 16px;
 }
-#clock.fecha { padding: 0 0 0 16px; }
+#clock.fecha { padding: 0 4px 0 16px; }
 /* La caja de la hora continúa la fecha */
 #reloj > *:last-child { background: linear-gradient(to right, @bg 32px, transparent 32px); }
 
@@ -159,8 +164,12 @@ window#waybar.empty #workspaces {
 }
 
 /* ── Orbes: bandeja, energía, no molestar ──────── */
+/* Con el mismo borde vino que las islas de los otros diseños: sin él, sobre un fondo oscuro
+ * los orbes casi desaparecen */
+#bandeja, #custom-energia, #custom-silencio, #mpris.playing, #mpris.paused {
+    border: 1px solid alpha(@wine, 0.55);
+}
 #bandeja {
-    border: none;
     border-radius: 18px;
     padding: 0;
 }
