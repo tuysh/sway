@@ -113,6 +113,9 @@ importar la capa**: los fragmentos del repo (`10-`…`50-`) se cargan *antes* qu
 - **Fuente:** waybar, rofi y sway usan «JetBrainsMono Nerd Font», instalada por `scripts/fuentes.sh`
   en `~/.local/share/fonts`. Sin ella los iconos de la barra salen como cuadros.
 - **Atajos:** `README.md` tiene la tabla completa de atajos; actualízala al cambiar un `bindsym`.
+  `rofi/atajos.sh` (Super+F1) la lee de ahí: filas `| atajo | acción |` bajo `## Atajos`,
+  hasta el siguiente `## `, con exactamente dos columnas. Super+L bloquea (`--no-warn`: en
+  `/etc/sway/config` era `focus right`), así que el foco a la derecha solo va con la flecha.
 - **Tema de iconos:** el nombre `Teto` es el de la carpeta (`iconos/Teto/`, destino
   `icons/Teto` en `install.sh`, ruta en `iconos/generar.py`) y se repite en
   `iconos/Teto/index.theme`, `scripts/modo-oscuro.sh`, `rofi/config.rasi` y `dunst/dunstrc`.

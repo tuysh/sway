@@ -104,19 +104,23 @@ nuevas (4.21+) toma los colores del tema con el esquema «Sistema».
 | Super+Shift+W | Menú de diseños de la barra |
 | Super+N | Archivos (Thunar) |
 | Super+Shift+B | Firefox |
-| Super+Shift+Q | Cerrar ventana |
-| Super+Escape / tecla de candado (Fn) | Bloquear pantalla |
+| Super+F1 | Esta lista de atajos (con buscador) |
+| Super+Shift+A | Control de volumen (pavucontrol) |
+| Super+Q / Super+Shift+Q | Cerrar ventana |
+| Super+L / Super+Escape / tecla de candado (Fn) | Bloquear pantalla |
 | Super+Shift+Escape | Salvapantallas: bloquear y apagar la pantalla (vuelve al mover el ratón) |
 | Super+Shift+E | Menú de energía: bloquear, suspender, cerrar sesión, reiniciar, apagar |
 | Super+Shift+N | Volver a mostrar la última notificación |
 | Super+Ctrl+N | No molestar (pausar / reanudar notificaciones) |
 | Super+Shift+C | Recargar configuración |
-| Super+←↑↓→ / H J K L | Mover el foco |
+| Super+←↑↓→ / H J K | Mover el foco (a la derecha solo con →: Super+L bloquea) |
+| Super+U | Ir a la ventana que pide atención |
 | Super+Shift+←↑↓→ | Mover la ventana |
 | Super+1…0 | Ir al espacio 1…10 |
 | Super+Shift+1…0 | Mandar ventana al espacio 1…10 |
 | Super+Tab | Volver al espacio anterior |
 | Super+Ctrl+←/→ | Espacio anterior/siguiente |
+| Super+Ctrl+Shift+←/→ | Llevar la ventana al espacio anterior/siguiente e ir con ella |
 | Super+F | Pantalla completa |
 | Super+Shift+Espacio | Alternar flotante |
 | Super+G | Flotante centrada (60 % × 70 %) |
@@ -128,9 +132,11 @@ nuevas (4.21+) toma los colores del tema con el esquema «Sistema».
 | Super+B / Super+V | Dividir horizontal / vertical |
 | Super+W / S / E | Pestañas / apilado / dividido |
 | Super+R | Modo redimensionar (flechas, Esc para salir) |
+| Super+Alt+←↑↓→ | Redimensionar directamente (40 px) |
 | Super+- / Super+Shift+- | Mostrar / enviar al scratchpad |
 | Impr Pant (+Alt / +Ctrl) | Captura de pantalla / ventana / área a archivo |
 | Super+Shift+S | Captura de área al portapapeles |
+| Super+Ctrl+S | Captura de la ventana al portapapeles |
 | Super+Impr Pant | Captura de pantalla al portapapeles |
 
 ## Diseños de la barra

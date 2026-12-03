@@ -53,8 +53,8 @@ for f in teto.png teto-bloqueo.png; do
     enlazar "$REPO/fondos/$f" "$DATA/backgrounds/$f"
 done
 
-# Rofi: tema y menú de energía (Super+Shift+E)
-for f in config.rasi teto.rasi energia.sh; do
+# Rofi: tema, menú de energía (Super+Shift+E) y lista de atajos (Super+F1)
+for f in config.rasi teto.rasi energia.sh atajos.sh; do
     enlazar "$REPO/rofi/$f" "$CFG/rofi/$f"
 done
 
